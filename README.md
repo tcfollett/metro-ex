@@ -90,6 +90,8 @@ _(filled in as experiments are completed; errors with ddof=1)_
 | 07 | dimension | d = 1…50; fixed \|a\| or a_i = 4; δ = 0.5, 0.5√(3/d), 1.25√(3/d); 128 × 2·10⁶ (C++); e.g. B, d=50, 1.25√(3/d) | 16.49936 ± 0.00059 | 16.5 | −1.08 | 0.38 | all 42 runs correct (χ²/ndf 1.26); δ ∝ 1/√d keeps acc constant and τ ∝ d; flip must negate all components with a_i ≠ 0 |
 | 08 | proposal shape | uniform vs Gaussian at matched acc 0.25…0.74, 512 × 10⁶ (C++); e.g. acc 0.25 Gaussian | 11.16727 ± 0.00038 | 11.16667 | +1.58 | 0.25 | shape barely matters (τ_g/τ_u = 1.03 ± 0.04); step size matters 4× more |
 | 09 | asymmetric p | a = (4,4,1) equal w, and a = (4,4,0) w = 0.8/0.2; 200 × 5·10⁴, δ = 0.5 | det: 11.26706 ± 0.00557 / MH: 11.50028 ± 0.00507 | 11.5 | −41.8 / +0.06 | 0.735 | deterministic flip biased (−42σ in x², or ⟨x₀⟩ = 0 instead of 2.4); MH-accepted flip fixes it |
+__TEN__| 11 | K peaks, centre jumps | K = 3, 4, 5 (unequal w), 200 × 5·10⁴, δ = 1.25; e.g. K4 | 8.83547 ± 0.00175 | 8.83333 | +1.22 | 0.41 | jump-to-another-centre (Metropolis-accepted) gets all occupancies right; plain RW stuck (99.5% in one peak), ±flip wrong |
+| 12 | iid reference | 10 × 1000 direct samples | 11.15977 ± 0.02253 | 11.16667 | −0.31 | — | iid error 0.027 vs MCMC 0.149 for the same budget: one MCMC step ≈ 1/30 sample (1/10 at optimal δ) |
 
 ## Implementations and benchmarks
 

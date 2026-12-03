@@ -114,3 +114,14 @@ Chronological diary of everything tried, including failures and dead ends.
   the uniform cube is maybe ~9% better near the optimum (1.8σ).
 - Suspected a correlated-chain/seeding problem (two τ outliers now). Tested 40 seeds: τ scatter 9.8% vs 8.9% expected, mean matches the ACF. Not a bug.
 - Rebuilt the C++/Rust binaries with the mode-switch counter after exp 08 finished; `impl/verify.py` passes, results identical to before, C++ = Rust.
+
+## 2026-12-03 — exp 11: K peaks with centre jumps
+
+- K3 ring / K4 tetrahedron (w .4/.3/.2/.1) / K5 random: centre jumps correct everywhere (|dev| ≤ 1.2σ, occupancy χ²/K ≤ 2.4), jump acc 1.0 / 0.667 / 0.666.
+- Plain Metropolis stuck (K4: 99.5% at start); ⟨x²⟩ still right for K3/K4 only because all centres have equal |m|. The ±flip is wrong (−120σ, −2277σ).
+- Design point: the nearest-centre jump needs the "nearest(x') = j" check to stay reversible.
+
+## 2026-12-03 — exp 12: iid reference
+
+- iid sampling: 11.15977 ± 0.02253 (−0.31σ) for 10 × 1000 samples, error ≈ 0.027 vs 0.149 for the MCMC baseline → 2τ = 30 (τ = 15.2).
+- Exact iid variance Var(|x|²/d) = 7.278 confirmed (true errors match the formula). K-peak references for exp 11/13.
