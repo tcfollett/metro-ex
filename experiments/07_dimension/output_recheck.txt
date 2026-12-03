@@ -1,0 +1,4 @@
+recheck: variant A, d=10, delta=1.25 sqrt(3/10), 128 chains x 2e6 (sweep: seed 7 gave <x_0> -2.62 sigma, frac -3.13 sigma)
+  seed 70: <x^2> dev +0.63, <x_0> = +0.000237 +- 0.000344 (+0.69 sigma), frac = 0.500005 +- 0.000040 (+0.12 sigma)
+  seed 71: <x^2> dev +0.38, <x_0> = -0.000019 +- 0.000299 (-0.06 sigma), frac = 0.500018 +- 0.000036 (+0.50 sigma)
+  seed 72: <x^2> dev +0.35, <x_0> = -0.000258 +- 0.000345 (-0.75 sigma), frac = 0.499985 +- 0.000040 (-0.37 sigma)

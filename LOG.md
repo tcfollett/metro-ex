@@ -87,3 +87,10 @@ Chronological diary of everything tried, including failures and dead ends.
 - **Failure found:** the ACF/Sokal τ of x₀ with the flip is 1.83 → error 2.9× too large. The ACF oscillates (flip period ~28 steps);
   the window stops at W = 11. Summing to W ≳ 500 gives 0.22–0.24 (= true). Blocking is right. Documented, code kept.
 - R-hat: without the flip, R-hat(x₀) = 6.1 with dispersed starts, but **1.000 with all chains at +a** (false convergence).
+
+## 2026-12-03 — exp 07: dimension (C++)
+
+- Flip generalised to "negate all components with a_i ≠ 0" (= original for a=(4,4,0,…); full inversion for a_i = 4).
+- 42 runs all correct (χ²/ndf 1.26). One 3.1σ mode fraction (A, d=10) rechecked with 3 seeds → fluctuation.
+- δ ∝ 1/√d: acceptance constant, τ ∝ d (≈1.8 d at acc 0.4). Fixed δ = 0.5: acceptance 0.86 → 0.15; it crosses the optimum around d ≈ 30–50.
+- Variant B (a_i = 4): relative error ~ independent of d, since Var(q) ∝ 1/d cancels τ ∝ d. The flip mixes modes 56 apart at d=50.

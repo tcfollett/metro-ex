@@ -87,6 +87,7 @@ _(filled in as experiments are completed; errors with ddof=1)_
 | 04 | step size | δ = 0.05…5, 256 chains × 10⁶ (C++); best δ = 1.25 | 11.16629 ± 0.00053 | 11.16667 | −0.71 | 0.41 | optimum δ ≈ 1.25–1.75 (acc 0.25–0.4): τ ≈ 5 vs 16 at the baseline δ = 0.5 → 3× fewer steps |
 | 05 | run length, batches | N = 10³…10⁶ × 10 batches, 100 replicas; n_b = 2…100 at 10⁵ steps, 2000 replicas | (N = 10⁶: true err 0.0045, est. 0.0051) | 11.167 | mean −0.02 | 0.735 | error ∝ N^−0.500; error bar scatter 1/√(2(n_b−1)); deviations are Student t → use ≥ 20 batches |
 | 06 | error analysis | 10 × 2¹⁷ steps, δ = 0.5, stored chains; R-hat with 8 chains | 11.16692 ± 0.01275 (blocking) | 11.16667 | +0.02 | 0.735 | τ = 16.6, naive error 5.8× too small; blocking ≈ true; ACF-window τ fails for oscillating x₀; R-hat blind if all chains start in one mode |
+| 07 | dimension | d = 1…50; fixed \|a\| or a_i = 4; δ = 0.5, 0.5√(3/d), 1.25√(3/d); 128 × 2·10⁶ (C++); e.g. B, d=50, 1.25√(3/d) | 16.49936 ± 0.00059 | 16.5 | −1.08 | 0.38 | all 42 runs correct (χ²/ndf 1.26); δ ∝ 1/√d keeps acc constant and τ ∝ d; flip must negate all components with a_i ≠ 0 |
 
 ## Implementations and benchmarks
 

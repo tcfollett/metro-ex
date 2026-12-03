@@ -1,0 +1,1 @@
+42 runs; <x^2> deviations: mean +0.19, std 1.11, max |dev| 2.95, chi2/ndf = 1.26
