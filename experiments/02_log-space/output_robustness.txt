@@ -1,0 +1,34 @@
+==============================================================================
+A) start far away, x0 = (20, 20, 20), N=1000, 10 batches, seeds 10..19, no burn-in
+   log p(x0) = -912.0;  p(x0) = exp(log p) = 0.0
+-- original (p ratio): wall 0.22 s, 10000 RuntimeWarnings (first: invalid value encountered in scalar divide)
+   <x^2> = 400.0000 with error 0 (all batches identical)
+   acceptance 0.0000, chains that ever moved: 0/10, <x_0> = +20.0000
+-- log-space: wall 0.13 s, 0 RuntimeWarnings (first: -)
+   <x^2>                 : 49.81412 +- 1.42573   exact 11.16667   dev +27.11 sigma
+   acceptance 0.6963, chains that ever moved: 10/10, <x_0> = +0.1399
+
+B) where does the original break? start x0 = (c, c, c), 10 batches of 200 steps
+   c    log p(x0)   original: chains moved / acc     log-space: acc
+   10.0     -172.0     10/10  0.638              0.638
+   15.0     -467.0     10/10  0.556              0.556
+   17.0     -627.0     10/10  0.542              0.542
+   18.0     -716.0     10/10  0.550              0.550
+   18.5     -762.8     10/10  0.509              0.540
+   19.0     -811.0      0/10  0.000              0.548
+   20.0     -912.0      0/10  0.000              0.543
+   30.0    -2252.0      0/10  0.000              0.522
+   (exp underflows to 0 below log p ~ -745; then ratio = 0/0 = nan and every proposal is rejected)
+
+C) log-space, far start: bias of <x^2> vs burn-in (10 batches, N=1000 kept steps, seeds 10..19)
+   burn=   0: 49.81412 +- 1.42573   exact 11.16667   dev +27.11 sigma
+   burn=  50: 33.40620 +- 1.32107   exact 11.16667   dev +16.83 sigma
+   burn= 100: 22.32060 +- 1.03360   exact 11.16667   dev +10.79 sigma
+   burn= 200: 12.65286 +- 0.32847   exact 11.16667   dev +4.52 sigma
+   burn= 500: 11.30451 +- 0.14087   exact 11.16667   dev +0.98 sigma
+
+D) burn-in time vs delta: 200 chains from (20,20,20) (vectorised sampler, same algorithm)
+   delta=0.25: steps to reach log p > -5.67: median    535, 90%    589, max    678  (reached 200/200)
+   delta=0.50: steps to reach log p > -5.67: median    253, 90%    291, max    317  (reached 200/200)
+   delta=1.00: steps to reach log p > -5.67: median    127, 90%    150, max    173  (reached 200/200)
+   delta=2.00: steps to reach log p > -5.67: median     68, 90%     85, max    110  (reached 200/200)

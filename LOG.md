@@ -29,3 +29,17 @@ Chronological diary of everything tried, including failures and dead ends.
   mean +0.01 and std 1.22 (≈ Student t with 9 dof); 500 pooled batches give +0.67σ; N=10⁵ gives −0.48σ.
   **Conclusion: a fluctuation, not a bug.** Seeds 10..19 are a ~1-in-50 draw.
 - Seen in the trace: the flip mixes the modes fast, while the within-mode motion (esp. `x_2`) is slow at δ=0.5.
+
+## 2026-12-03 — common helpers
+
+- `common/exact.py` (mixture moments, iid variance of q = |x|²/d, mode fraction), `common/stats.py` (ddof=1 errors,
+  ACF/τ_int with Sokal window, ESS, batch errors, Flyvbjerg–Petersen blocking with Jonsson's automatic rule, R-hat),
+  `common/sampler.py` (vectorised log-space sampler for general mixtures: uniform/gauss proposals, det/MH flips, centre jumps),
+  `common/plotting.py` (shared style, fixed colour order).
+- Sanity check of `common/sampler.py`: 100 chains × 10⁴ steps → 11.1747 ± 0.0148 (+0.54σ), acc 0.735.
+
+## 2026-12-03 — exp 02: log-space robustness
+
+- Log-space version reproduces exp 01 bit-for-bit at x0 = a (same random stream), 30% faster.
+- Original from (20,20,20): p underflows to 0, ratio = 0/0 = nan, **0 acceptances**, `<x^2> = 400` with zero error. Breaks at log p ≲ −745 (c ≥ 19 for start (c,c,c)).
+- Log version moves fine but needs burn-in: without it +27σ; 500 steps discarded → +1.0σ. Burn-in time ∝ 1/δ (≈250 steps at δ = 0.5).
