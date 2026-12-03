@@ -72,3 +72,10 @@ Chronological diary of everything tried, including failures and dead ends.
 - τ ∝ 1/δ² for small δ (diffusion), ∝ 1/acc for large δ. τ(x_0) < 1/2 for δ ≲ 1: the flip makes x_0 antithetic.
 - Suspicious τ at δ = 0.3 (50 vs trend ~37). Rechecked with 1024 chains, 2 seeds → 37–41: an estimator fluctuation
   (points correlated across δ by the shared seed). Full-ACF cross-check agrees within 1.7σ.
+
+## 2026-12-03 — exp 05: run length and batches (C++, replicas)
+
+- Meta-experiment: the baseline "10 batches" procedure repeated 100–2000 times to compare true vs estimated errors.
+- True error ∝ N^−0.500 (10³…10⁶); error·√N = 4.79 vs theory √(2τ Var/10) = 4.78.
+- At a fixed budget the true error doesn't depend on n_b. The scatter of the error bar is 1/√(2(n_b−1)), and deviations are Student-t:
+  P(|dev|>3) = 23% for 2 batches, 10% for 3, 1.3% for 10.
