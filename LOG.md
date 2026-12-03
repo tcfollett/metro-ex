@@ -79,3 +79,11 @@ Chronological diary of everything tried, including failures and dead ends.
 - True error ∝ N^−0.500 (10³…10⁶); error·√N = 4.79 vs theory √(2τ Var/10) = 4.78.
 - At a fixed budget the true error doesn't depend on n_b. The scatter of the error bar is 1/√(2(n_b−1)), and deviations are Student-t:
   P(|dev|>3) = 23% for 2 batches, 10% for 3, 1.3% for 10.
+
+## 2026-12-03 — exp 06: error analysis
+
+- Stored 10 × 2¹⁷ steps; true errors from 1024 C++ chains. τ(x²) = 16.6, ESS 3%. Naive error 5.8× too small;
+  blocking 0.96, τ-corrected 1.02, batch means 0.94 × true.
+- **Failure found:** the ACF/Sokal τ of x₀ with the flip is 1.83 → error 2.9× too large. The ACF oscillates (flip period ~28 steps);
+  the window stops at W = 11. Summing to W ≳ 500 gives 0.22–0.24 (= true). Blocking is right. Documented, code kept.
+- R-hat: without the flip, R-hat(x₀) = 6.1 with dispersed starts, but **1.000 with all chains at +a** (false convergence).

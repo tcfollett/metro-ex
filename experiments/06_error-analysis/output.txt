@@ -1,0 +1,54 @@
+true errors from 1024 C++ chains of the same length (seed 60): std(chain means)/sqrt(10)
+   true error of <x^2> for 10 x 131072: 0.01327 (+- 0.00029)
+   true error of <x_0> for 10 x 131072: 0.002352 (+- 0.000052)
+
+=== flip on (n_flip=10): 10 chains x 131072 steps, seed 6, start a, acceptance 0.7354
+  <x^2>: mean +11.16692  exact +11.16667   sigma(single step) 2.6989
+     tau_int = 16.586 +- 0.265 (window 83),  ESS = 39513 of 1310720 steps
+     naive                    0.002357   dev    +0.11 sigma   ratio to true error 0.18
+     batch (10 chains)        0.019925   dev    +0.01 sigma   ratio to true error 1.50
+     batch means (32/chain)   0.012452   dev    +0.02 sigma   ratio to true error 0.94
+     tau-corrected            0.013577   dev    +0.02 sigma   ratio to true error 1.02
+     blocking                 0.012753   dev    +0.02 sigma   ratio to true error 0.96
+     blocking levels chosen per chain: [7, 7, 7, 7, 7, 8, 7, 7, 7, 8]
+  <x_0>: mean +0.00128  exact +0.00000   sigma(single step) 4.0643
+     tau_int = 1.828 +- 0.011 (window 11),  ESS = 358521 of 1310720 steps
+     naive                    0.003550   dev    +0.36 sigma   ratio to true error 1.51
+     batch (10 chains)        0.002104   dev    +0.61 sigma   ratio to true error 0.89
+     batch means (32/chain)   0.002360   dev    +0.54 sigma   ratio to true error 1.00
+     tau-corrected            0.006788   dev    +0.19 sigma   ratio to true error 2.89
+     blocking                 0.002559   dev    +0.50 sigma   ratio to true error 1.09
+     blocking levels chosen per chain: [8, 8, 8, 9, 10, 8, 8, 8, 9, 8]
+
+=== flip off: 10 chains x 131072 steps, seed 6, start a, acceptance 0.7355
+  <x^2>: mean +11.14791  exact +11.16667   sigma(single step) 2.6965
+     tau_int = 16.845 +- 0.272 (window 85),  ESS = 38904 of 1310720 steps
+     naive                    0.002355   dev    -7.96 sigma
+     batch (10 chains)        0.012847   dev    -1.46 sigma
+     batch means (32/chain)   0.014356   dev    -1.31 sigma
+     tau-corrected            0.013671   dev    -1.37 sigma
+     blocking                 0.013138   dev    -1.43 sigma
+     blocking levels chosen per chain: [8, 8, 8, 7, 7, 7, 7, 7, 7, 8]
+  <x_0>: mean +3.99556  exact +0.00000   sigma(single step) 0.7069
+     tau_int = 16.920 +- 0.273 (window 85),  ESS = 38733 of 1310720 steps
+     naive                    0.000617   dev +6470.99 sigma
+     batch (10 chains)        0.003797   dev +1052.38 sigma
+     batch means (32/chain)   0.003745   dev +1066.81 sigma
+     tau-corrected            0.003592   dev +1112.39 sigma
+     blocking                 0.003399   dev +1175.46 sigma
+     blocking levels chosen per chain: [8, 7, 7, 7, 7, 8, 7, 7, 7, 7]
+
+=== Gelman-Rubin R-hat (8 chains x 20000 steps, seed 7; R-hat < 1.01 is the usual criterion)
+  start                            flip   R-hat <x^2>   R-hat x_0   split-R-hat x_0   <x_0>
+  all at +a                        on         1.0004       1.000          1.000     -0.006
+  all at +a                        off        1.0005       1.000          1.002     +3.988
+  half +a / half -a                on         1.0004       1.000          1.000     -0.009
+  half +a / half -a                off        1.0007       6.093          5.902     -0.012
+  dispersed (+-a, +-(20,20,20))    on         1.0005       1.000          1.000     -0.004
+  dispersed (+-a, +-(20,20,20))    off        1.0007       6.084          5.892     -0.008
+
+  R-hat of x_0 vs number of steps (half +a / half -a start):
+    flip on : n=100: 1.000  n=376: 1.000  n=1414: 1.000  n=5318: 1.000  n=20000: 1.000
+    flip off: n=100: 7.714  n=376: 6.911  n=1414: 6.129  n=5318: 6.029  n=20000: 6.094
+
+wall time 23 s
