@@ -35,6 +35,9 @@ def run(d=3, a=(4, 4, 0), delta=0.5, n_flip=10, N=100_000, n_chains=64, seed=42,
     s_pos = np.zeros(n_chains)
     cross = np.zeros(n_chains, np.int64)
     prev = np.sign(x[:, 0])
+    xa = x @ a
+    mode = np.where(xa >= 0, 1, -1)       # mode switches with hysteresis (see impl/cpp)
+    sw = np.zeros(n_chains, np.int64)
     t0 = time.perf_counter()
     for t in range(burn + N):
         if proposal == "gauss":
@@ -42,16 +45,27 @@ def run(d=3, a=(4, 4, 0), delta=0.5, n_flip=10, N=100_000, n_chains=64, seed=42,
         else:
             xn = x + (2.0 * rng.random((n_chains, d)) - 1.0) * delta
         nx2 = np.einsum("ij,ij->i", xn, xn)
-        lpn = log_p(nx2, xn @ a, a2)
+        nxa = xn @ a
+        lpn = log_p(nx2, nxa, a2)
         acc = np.log(rng.random(n_chains)) < lpn - lp
         x = np.where(acc[:, None], xn, x)
         x2 = np.where(acc, nx2, x2)
         lp = np.where(acc, lpn, lp)
+        xa = np.where(acc, nxa, xa)
         n_acc += acc
         if n_flip > 0:
             f = acc & (n_acc % n_flip == 0)
             x = np.where(f[:, None], x * sign, x)       # log p and |x|^2 unchanged
+            xa = np.where(f, -xa, xa)
+        switched = np.zeros(n_chains, bool)
+        if a2 > 0:
+            s = xa / a2
+            down = (mode > 0) & (s < -0.5)
+            up = (mode < 0) & (s > 0.5)
+            mode = np.where(down, -1, np.where(up, 1, mode))
+            switched = down | up
         if t >= burn:
+            sw += switched
             acc_stat += acc
             q = x2 / d
             s_q += q
@@ -65,7 +79,7 @@ def run(d=3, a=(4, 4, 0), delta=0.5, n_flip=10, N=100_000, n_chains=64, seed=42,
             prev = np.sign(x[:, 0])
     wall = time.perf_counter() - t0
     return dict(q=s_q / N, q2=s_q2 / N, x0=s_x0 / N, pos=s_pos / N, acc=acc_stat / N,
-                cross=cross, wall=wall, a=a)
+                cross=cross, sw=sw, wall=wall, a=a)
 
 
 def mean_err(v):
@@ -100,6 +114,7 @@ def report(r, d, delta, n_flip, N, n_chains, seed, burn, proposal, per_chain=Fal
     print(f"frac(x0>0)   : {pm:.6f} +- {pe:.6f}   exact {0.5:.6f}   dev {(pm - 0.5) / pe:+.2f} sigma")
     print(f"acceptance   : {r['acc'].mean():.6f}")
     print(f"crossings    : {r['cross'].mean():.2f} per chain")
+    print(f"mode switches: {r['sw'].mean():.2f} per chain")
     print(f"var(x^2)     : {varq:.6f}")
     print(f"tau_int      : {tau:.4f}")
     print(f"ESS          : {ess:.1f}")
@@ -107,9 +122,9 @@ def report(r, d, delta, n_flip, N, n_chains, seed, burn, proposal, per_chain=Fal
     print(f"steps_per_s  : {total / wall:.4e}")
     print(f"ESS_per_s    : {ess / wall:.4e}")
     if per_chain:
-        print("chain     <x^2>        <x_0>       frac   acc       crossings")
+        print("chain     <x^2>        <x_0>       frac   acc       crossings  switches")
         for c in range(n_chains):
-            print(f"{c:5d}  {r['q'][c]:.8f}  {r['x0'][c]:+.8f}  {r['pos'][c]:.6f}  {r['acc'][c]:.6f}  {r['cross'][c]}")
+            print(f"{c:5d}  {r['q'][c]:.8f}  {r['x0'][c]:+.8f}  {r['pos'][c]:.6f}  {r['acc'][c]:.6f}  {r['cross'][c]}  {r['sw'][c]}")
 
 
 if __name__ == "__main__":

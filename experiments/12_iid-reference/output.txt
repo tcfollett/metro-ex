@@ -1,0 +1,18 @@
+exact: <x^2> = 11.16667, Var(q) = Var(|x|^2/d) = 7.27778 (= (4|a|^2 sigma^2 + 2 d sigma^4)/d^2), sd = 2.6977
+
+1) baseline budget: 10 batches x 1000 iid samples, seeds 10..19
+   <x^2>       : 11.15977 +- 0.02253   exact 11.16667   dev -0.31 sigma
+   <x_0>       : 0.00129 +- 0.03048   exact 0.00000   dev +0.04 sigma
+   frac(x0>0)  : 0.49980 +- 0.00366   exact 0.50000   dev -0.05 sigma
+   expected iid error: sqrt(Var(q)/10^4) = 0.0270;  MCMC baseline (exp 01/05): 0.149 for the same budget
+   -> statistical inefficiency 2 tau = (0.1487 / 0.0270)^2 = 30.4, tau = 15.2  (exp 04/06: tau ~ 16)
+
+2) error vs N (10 batches, 200 replicas, seed 12)
+   N=  1000: true error 0.02666, mean estimated 0.02625, exact formula 0.02698; MCMC (tau=16.4, delta=0.5) 0.15450, MCMC at optimal delta (tau=5.1) 0.08616
+   N= 10000: true error 0.00852, mean estimated 0.00823, exact formula 0.00853; MCMC (tau=16.4, delta=0.5) 0.04886, MCMC at optimal delta (tau=5.1) 0.02725
+   N=100000: true error 0.00298, mean estimated 0.00264, exact formula 0.00270; MCMC (tau=16.4, delta=0.5) 0.01545, MCMC at optimal delta (tau=5.1) 0.00862
+
+3) K-peak configurations (exp 11), 10 batches x 10^5 iid samples, seed 13
+   K3 ring r=4, equal                 <x^2> : 5.83390 +- 0.00145   exact 5.83333   dev +0.39 sigma   (exact iid error 0.00193)
+   K4 tetrahedron r=5, w=.4/.3/.2/.1  <x^2> : 8.83316 +- 0.00224   exact 8.83333   dev -0.08 sigma   (exact iid error 0.00239)
+   K5 random (seed 11), random w      <x^2> : 13.69798 +- 0.00974   exact 13.70846   dev -1.08 sigma   (exact iid error 0.01061)

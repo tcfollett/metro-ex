@@ -124,7 +124,28 @@ Thread scaling (steps/s, parallel efficiency = speed-up / threads):
 ## Reproducing
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt            # numpy, scipy, matplotlib
+(cd impl/cpp && make)                      # C++17 + OpenMP  -> impl/cpp/build/metro_cpp
+(cd impl/rust && cargo build --release)    # Rust, no deps   -> impl/rust/target/release/metro_rust
+(cd impl && python verify.py)              # all implementations vs exact, cpp == rust bit for bit
 ```
 
-Each experiment is run from its own folder, e.g. `cd experiments/01_baseline && python metro.py | tee output.txt`.
+Every experiment runs from its own folder and writes `output*.txt` and `plots/`. All seeds are fixed, so outputs are reproducible.
+C++/Rust results don't depend on the number of threads (each chain has its own seeded stream); only the timings change.
+
+| experiment | command(s) (inside `experiments/NN_name/`) | approx. time (4 cores) |
+|---|---|---|
+| 01 | `python metro.py > output.txt`; `python check_seeds.py > output_check_seeds.txt` | 35 s |
+| 02 | `python metro.py > output.txt`; `python robustness.py > output_robustness.txt` | 15 s |
+| 03 | `python metro.py 0 > output_flip_off.txt`; `python metro.py 10 > output_flip_on.txt`; `python sweep.py > output_sweep.txt`; `python sweep_many.py > output_sweep_many.txt` | 3 min |
+| 04 | `python metro.py > output.txt` (C++) | 2 min |
+| 05 | `python metro.py > output.txt` (C++) | 1.5 min |
+| 06 | `python metro.py > output.txt`; `python check_tau_x0.py > output_check_tau_x0.txt` | 40 s |
+| 07 | `python metro.py A > output_A.txt`; `python metro.py B > output_B.txt`; `python plot.py` (C++, restartable) | 7 min |
+| 08 | `python metro.py > output.txt` (C++) | 4 min |
+| 09 | `python metro.py > output.txt` | 1 min |
+| 10 | `python metro.py > output.txt` (C++) | see NOTES |
+| 11 | `python metro.py > output.txt` | see NOTES |
+| 12 | `python metro.py > output.txt` | 10 s |
+| 13 | `python metro.py > output.txt` | see NOTES |
+| benchmarks | `python benchmarks/run_benchmarks.py --build [--max-threads 64]` (from the repo root) | 1.5 min |

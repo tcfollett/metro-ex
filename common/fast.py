@@ -33,10 +33,10 @@ def run(impl="cpp", per_chain=False, **kw):
     for key, name in (("<x^2>", "x2"), ("<x_0>", "x0"), ("frac(x0>0)", "pos")):
         m = re.search(re.escape(key) + r"\s*:\s*(\S+) \+- (\S+)\s+exact (\S+)\s+dev (\S+)", out)
         r[name], r[name + "_err"], r[name + "_exact"], r[name + "_dev"] = (float(v) for v in m.groups())
-    for key in ("acceptance", "crossings", "var(x^2)", "tau_int", "ESS", "time_s", "steps_per_s", "ESS_per_s"):
-        r[key.replace("(x^2)", "_x2")] = float(re.search(re.escape(key) + r"\s*:\s*(\S+)", out).group(1))
+    for key in ("acceptance", "crossings", "mode switches", "var(x^2)", "tau_int", "ESS", "time_s", "steps_per_s", "ESS_per_s"):
+        r[key.replace("(x^2)", "_x2").replace(" ", "_")] = float(re.search(re.escape(key) + r"\s*:\s*(\S+)", out).group(1))
     if per_chain:
-        rows = [l.split() for l in out.split("crossings\n", 1)[1].strip().splitlines()]
+        rows = [l.split() for l in out.split("switches\n", 1)[1].strip().splitlines()]
         arr = np.array(rows, float)
-        r.update(q=arr[:, 1], x0s=arr[:, 2], poss=arr[:, 3], accs=arr[:, 4], crosses=arr[:, 5])
+        r.update(q=arr[:, 1], x0s=arr[:, 2], poss=arr[:, 3], accs=arr[:, 4], crosses=arr[:, 5], switches=arr[:, 6])
     return r

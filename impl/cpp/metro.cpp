@@ -1,5 +1,6 @@
 // Metropolis sampler for p(x) ∝ exp(-|x-a|^2) + exp(-|x+a|^2), one chain per OpenMP thread.
 // Log-space acceptance with cached log p, running f64 sums (no stored chain), xoshiro256++.
+// Counts sign changes of x_0 (crossings) and mode switches between x.a/|a|^2 > 1/2 and < -1/2 (hysteresis).
 //
 // usage: metro_cpp --d 3 --a 4,4,0 --delta 0.5 --n-flip 10 --N 1000000 --n-chains 8 --seed 42
 //                  [--threads T] [--burn B] [--proposal uniform|gauss] [--x0 x,y,z] [--per-chain]
@@ -54,7 +55,7 @@ struct Params {
     bool gauss = false; std::vector<double> x0; bool per_chain = false;
 };
 
-struct ChainStats { double q = 0, q2 = 0, x0 = 0, pos = 0; long acc = 0, cross = 0; };
+struct ChainStats { double q = 0, q2 = 0, x0 = 0, pos = 0; long acc = 0, cross = 0, sw = 0; };
 
 // log p(x) = logaddexp(-|x-a|^2, -|x+a|^2) = -(|x|^2+|a|^2) + |2 x.a| + log1p(exp(-2|2 x.a|))
 static inline double log_p(double x2, double xa, double a2) {
@@ -69,12 +70,15 @@ static ChainStats run_chain(const Params &P, int c) {
     std::vector<char> mask(d);
     double a2 = 0;
     for (int i = 0; i < d; i++) { a2 += P.a[i] * P.a[i]; mask[i] = P.a[i] != 0.0; }
-    double x2 = 0, xa = 0;   // xa only needed for the initial log p
+    double x2 = 0, xa = 0;   // |x|^2 and x.a of the current point
     for (int i = 0; i < d; i++) { x2 += x[i] * x[i]; xa += x[i] * P.a[i]; }
     double lp = log_p(x2, xa, a2);
     long n_acc = 0;
     ChainStats st;
     int prev = (x[0] > 0) - (x[0] < 0);
+    // mode switches with hysteresis: s = x.a/|a|^2 is +1 at +a and -1 at -a; a switch is counted when s crosses
+    // the far threshold (-1/2 coming from +a, +1/2 coming from -a)
+    int mode = xa >= 0 ? 1 : -1;
     const long total = P.burn + P.N;
     for (long t = 0; t < total; t++) {
         double nx2 = 0, nxa = 0;
@@ -93,13 +97,21 @@ static ChainStats run_chain(const Params &P, int c) {
         double dl = lpn - lp;
         bool accept = dl > 0.0 || std::log(rng.uniform()) < dl;
         if (accept) {
-            x.swap(xn); x2 = nx2; lp = lpn; n_acc++;
+            x.swap(xn); x2 = nx2; xa = nxa; lp = lpn; n_acc++;
             if (t >= P.burn) st.acc++;
             if (P.n_flip > 0 && n_acc % P.n_flip == 0) {      // F leaves |x|^2 and log p unchanged
                 for (int i = 0; i < d; i++) if (mask[i]) x[i] = -x[i];
+                xa = -xa;
             }
         }
+        bool switched = false;
+        if (a2 > 0) {
+            double s = xa / a2;
+            if (mode > 0 && s < -0.5) { mode = -1; switched = true; }
+            else if (mode < 0 && s > 0.5) { mode = 1; switched = true; }
+        }
         if (t >= P.burn) {
+            st.sw += switched;
             double q = x2 / d;
             st.q += q; st.q2 += q * q; st.x0 += x[0]; st.pos += x[0] > 0;
             int sg = (x[0] > 0) - (x[0] < 0);
@@ -162,12 +174,12 @@ int main(int argc, char **argv) {
     double wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
 
     std::vector<double> q(P.n_chains), x0(P.n_chains), pos(P.n_chains);
-    double acc = 0, cross = 0, varq = 0;
+    double acc = 0, cross = 0, sw = 0, varq = 0;
     for (int c = 0; c < P.n_chains; c++) {
         q[c] = S[c].q; x0[c] = S[c].x0; pos[c] = S[c].pos;
-        acc += (double)S[c].acc / P.N; cross += S[c].cross; varq += S[c].q2 - S[c].q * S[c].q;
+        acc += (double)S[c].acc / P.N; cross += S[c].cross; sw += S[c].sw; varq += S[c].q2 - S[c].q * S[c].q;
     }
-    acc /= P.n_chains; cross /= P.n_chains; varq /= P.n_chains;
+    acc /= P.n_chains; cross /= P.n_chains; sw /= P.n_chains; varq /= P.n_chains;
     double qm, qe, xm, xe, pm, pe;
     mean_err(q, qm, qe); mean_err(x0, xm, xe); mean_err(pos, pm, pe);
     double a2 = 0; for (double v : P.a) a2 += v * v;
@@ -193,6 +205,7 @@ int main(int argc, char **argv) {
     printf("frac(x0>0)   : %.6f +- %.6f   exact %.6f   dev %+.2f sigma\n", pm, pe, 0.5, (pm - 0.5) / pe);
     printf("acceptance   : %.6f\n", acc);
     printf("crossings    : %.2f per chain\n", cross);
+    printf("mode switches: %.2f per chain\n", sw);
     printf("var(x^2)     : %.6f\n", varq);
     printf("tau_int      : %.4f\n", tau);
     printf("ESS          : %.1f\n", ess);
@@ -200,10 +213,10 @@ int main(int argc, char **argv) {
     printf("steps_per_s  : %.4e\n", total / wall);
     printf("ESS_per_s    : %.4e\n", ess / wall);
     if (P.per_chain) {
-        printf("chain     <x^2>        <x_0>       frac   acc       crossings\n");
+        printf("chain     <x^2>        <x_0>       frac   acc       crossings  switches\n");
         for (int c = 0; c < P.n_chains; c++)
-            printf("%5d  %.8f  %+.8f  %.6f  %.6f  %ld\n", c, S[c].q, S[c].x0, S[c].pos,
-                   (double)S[c].acc / P.N, S[c].cross);
+            printf("%5d  %.8f  %+.8f  %.6f  %.6f  %ld  %ld\n", c, S[c].q, S[c].x0, S[c].pos,
+                   (double)S[c].acc / P.N, S[c].cross, S[c].sw);
     }
     return 0;
 }

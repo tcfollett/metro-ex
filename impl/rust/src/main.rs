@@ -83,6 +83,7 @@ struct ChainStats {
     pos: f64,
     acc: u64,
     cross: u64,
+    sw: u64,
 }
 
 #[inline(always)]
@@ -103,7 +104,7 @@ fn run_chain(p: &Params, c: usize) -> ChainStats {
     let mask: Vec<bool> = p.a.iter().map(|&v| v != 0.0).collect();
     let a2: f64 = p.a.iter().map(|v| v * v).sum();
     let mut x2 = 0.0;
-    let mut xa = 0.0; // only needed for the initial log p
+    let mut xa = 0.0; // x.a of the current point
     for i in 0..d {
         x2 += x[i] * x[i];
         xa += x[i] * p.a[i];
@@ -112,6 +113,8 @@ fn run_chain(p: &Params, c: usize) -> ChainStats {
     let mut n_acc: u64 = 0;
     let mut st = ChainStats::default();
     let mut prev = sign(x[0]);
+    // mode switches with hysteresis (see impl/cpp)
+    let mut mode: i32 = if xa >= 0.0 { 1 } else { -1 };
     let total = p.burn + p.n;
     for t in 0..total {
         let mut nx2 = 0.0;
@@ -135,6 +138,7 @@ fn run_chain(p: &Params, c: usize) -> ChainStats {
         if accept {
             std::mem::swap(&mut x, &mut xn);
             x2 = nx2;
+            xa = nxa;
             lp = lpn;
             n_acc += 1;
             if t >= p.burn {
@@ -146,9 +150,22 @@ fn run_chain(p: &Params, c: usize) -> ChainStats {
                         x[i] = -x[i];
                     }
                 }
+                xa = -xa;
+            }
+        }
+        let mut switched = false;
+        if a2 > 0.0 {
+            let s = xa / a2;
+            if mode > 0 && s < -0.5 {
+                mode = -1;
+                switched = true;
+            } else if mode < 0 && s > 0.5 {
+                mode = 1;
+                switched = true;
             }
         }
         if t >= p.burn {
+            st.sw += switched as u64;
             let q = x2 / d as f64;
             st.q += q;
             st.q2 += q * q;
@@ -286,6 +303,7 @@ fn main() {
     let nc = p.n_chains as f64;
     let acc = stats.iter().map(|s| s.acc as f64 / p.n as f64).sum::<f64>() / nc;
     let cross = stats.iter().map(|s| s.cross as f64).sum::<f64>() / nc;
+    let sw = stats.iter().map(|s| s.sw as f64).sum::<f64>() / nc;
     let varq = stats.iter().map(|s| s.q2 - s.q * s.q).sum::<f64>() / nc;
     let (qm, qe) = mean_err(&q);
     let (xm, xe) = mean_err(&x0);
@@ -312,6 +330,7 @@ fn main() {
     println!("frac(x0>0)   : {:.6} +- {:.6}   exact {:.6}   dev {:+.2} sigma", pm, pe, 0.5, (pm - 0.5) / pe);
     println!("acceptance   : {:.6}", acc);
     println!("crossings    : {:.2} per chain", cross);
+    println!("mode switches: {:.2} per chain", sw);
     println!("var(x^2)     : {:.6}", varq);
     println!("tau_int      : {:.4}", tau);
     println!("ESS          : {:.1}", ess);
@@ -319,9 +338,9 @@ fn main() {
     println!("steps_per_s  : {}", sci(total / wall));
     println!("ESS_per_s    : {}", sci(ess / wall));
     if p.per_chain {
-        println!("chain     <x^2>        <x_0>       frac   acc       crossings");
+        println!("chain     <x^2>        <x_0>       frac   acc       crossings  switches");
         for (c, s) in stats.iter().enumerate() {
-            println!("{:5}  {:.8}  {:+.8}  {:.6}  {:.6}  {}", c, s.q, s.x0, s.pos, s.acc as f64 / p.n as f64, s.cross);
+            println!("{:5}  {:.8}  {:+.8}  {:.6}  {:.6}  {}  {}", c, s.q, s.x0, s.pos, s.acc as f64 / p.n as f64, s.cross, s.sw);
         }
     }
 }

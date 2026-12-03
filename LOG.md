@@ -94,3 +94,8 @@ Chronological diary of everything tried, including failures and dead ends.
 - 42 runs all correct (χ²/ndf 1.26). One 3.1σ mode fraction (A, d=10) rechecked with 3 seeds → fluctuation.
 - δ ∝ 1/√d: acceptance constant, τ ∝ d (≈1.8 d at acc 0.4). Fixed δ = 0.5: acceptance 0.86 → 0.15; it crosses the optimum around d ≈ 30–50.
 - Variant B (a_i = 4): relative error ~ independent of d, since Var(q) ∝ 1/d cancels τ ∝ d. The flip mixes modes 56 apart at d=50.
+
+## 2026-12-03 — WIP checkpoint
+
+- Committed in-progress scripts for exp 08–13 (no results yet, except exp 12, which ran) and a not-yet-verified change to all three
+  implementations: a hysteresis "mode switches" counter (x·a/|a|² crossing ∓1/2) needed for exp 10. Verified before use (see exp 10).
