@@ -138,3 +138,10 @@ Chronological diary of everything tried, including failures and dead ends.
 - First run crashed (`None` passed as kwargs) → fixed and rerun. Round-trip counter clarified (per walker).
 - PT (10 temps 1…40, ladder not tuned) correct on all 5 hard cases with no knowledge of the symmetry; swap acc 0.72–0.78.
 - At equal log p evaluations the flip / MH flip / centre jumps are 1.4–3.5× more precise on ⟨x²⟩ and 5–18× on ⟨x₀⟩.
+
+## Report and conclusions
+
+- Wrote `report/report.tex`, a 12-page PDF compiled with pdflatex (TeX Live installed via apt). It covers the derivation, implementations and benchmarks, one section per experiment with key tables and plots, the summary table, conclusions and reproduction steps. Plots are included directly from `experiments/*/plots/`.
+- Every number in the report was cross-checked against the `output*.txt`/`NOTES.md` files.
+  One fix came out of this: the equal-cost precision gain of the symmetry and centre-jump moves over PT was first written as "2–4×". The data gives 1.4–3.5× on ⟨x²⟩.
+- README: added the Conclusions section, a link to the PDF and the rebuild command.

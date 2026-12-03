@@ -1,0 +1,295 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\graphicspath{{../}}
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\ex}[1]{\langle #1\rangle}
+\newcommand{\dev}[1]{$#1\sigma$}
+\newcommand{\fig}[3][0.95]{\begin{figure}[H]\centering\includegraphics[width=#1\textwidth]{#2}\caption{#3}\end{figure}}
+\newcommand{\takeaway}[1]{\par\smallskip\noindent\colorbox{gray!12}{\parbox{\dimexpr\textwidth-2\fboxsep}{\textbf{Takeaway.} #1}}\par\medskip}
+
+\title{Metropolis MCMC on a Two-Peak Gaussian Mixture\\[2pt]\large Thirteen experiments, three optimized implementations}
+\date{December 2026}
+\author{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent We study a random-walk Metropolis sampler with a deterministic ``flip'' move for
+$p(\mathbf x)\propto e^{-|\mathbf x-\mathbf a|^2}+e^{-|\mathbf x+\mathbf a|^2}$ in $d$ dimensions,
+and compare every estimate with the exact value in units of its error bar. The original code is correct;
+the step size $\delta=0.5$ is $3\times$ too small; log-space acceptance is needed for robustness;
+the flip is indispensable for mode mixing but only valid for an exact symmetry; a Metropolis-accepted
+flip, a ``jump to another centre'' move, or parallel tempering fix the asymmetric and many-peak cases.
+Optimized C++ and Rust implementations (bit-identical to each other) run $\sim\!10^8$ steps/s on 4 cores,
+$\sim\!2000\times$ the original Python loop.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Problem, sampler and exact results}
+\paragraph{Target.} $p(\mathbf x)\propto e^{-|\mathbf x-\mathbf a|^2}+e^{-|\mathbf x+\mathbf a|^2}$, $\mathbf x\in\mathbb R^d$;
+baseline $d=3$, $\mathbf a=(4,4,0)$.
+
+\paragraph{Sampler (original code).} Proposal $\mathbf x'=\mathbf x+\delta(2\mathbf r-1)$, $r_i\sim U(0,1)$, i.e.\ uniform in the
+cube $[-\delta,\delta]^d$, accepted with probability $\min(1,p(\mathbf x')/p(\mathbf x))$. After every \texttt{n\_flip}-th
+accepted step the flip $F:(x_0,x_1)\to(-x_0,-x_1)$ is applied. $F$ is a volume-preserving involution and,
+because $a_2=0$ and the weights are equal, $p(F\mathbf x)=p(\mathbf x)$, so it leaves $p$ invariant and lets the
+chain jump between modes separated by a barrier of height $\approx|\mathbf a|^2=32$.
+The estimator is $\ex{x^2}=$ \texttt{(seq**2).mean()}, averaged over steps and components, with the error from
+10 independent chains (``batches'', seeds 10--19), $N=1000$ steps each, $\delta=0.5$, \texttt{n\_flip}$=10$, start $\mathbf x_0=\mathbf a$.
+
+\paragraph{Exact results.} A peak $e^{-\beta|\mathbf x-\mathbf m|^2}$ is $\mathcal N(\mathbf m,\sigma^2I)$ with
+$\beta=1/(2\sigma^2)$, i.e.\ $\sigma^2=1/(2\beta)$, so $\ex{x_i}=m_i$ and $\ex{x_i^2}=\sigma^2+m_i^2$.
+For a mixture $p=\sum_k w_k\mathcal N(\mathbf m_k,\sigma^2I)$ (equal widths $\Rightarrow$ equal normalisations,
+so the prefactors are the true weights), linearity gives
+\begin{equation}
+\ex{x_i}=\sum_k w_k m_{k,i},\qquad \ex{x_i^2}=\sigma^2+\sum_k w_k m_{k,i}^2 .
+\end{equation}
+For two equal peaks at $\pm\mathbf a$ ($\sigma^2=\tfrac12$):
+\begin{equation}
+\ex{x_i}=0,\quad \ex{x_i^2}=a_i^2+\tfrac12,\quad \ex{|\mathbf x|^2}=|\mathbf a|^2+\tfrac d2,\quad
+\ex{x^2}\equiv\tfrac1d\textstyle\sum_i\ex{x_i^2}=\frac{|\mathbf a|^2}{d}+\frac12=\frac{67}{6}\approx 11.1667 .
+\end{equation}
+For iid draws, $q=|\mathbf x|^2/d$ has $\operatorname{Var}q=(4|\mathbf a|^2\sigma^2+2d\sigma^4)/d^2=7.278$ (per peak
+$\operatorname{Var}|\mathbf x|^2=4|\mathbf m|^2\sigma^2+2d\sigma^4$), the reference for the statistical efficiency of MCMC.
+Every result below is reported as estimate $\pm$ error and as the deviation $(\text{est}-\text{exact})/\text{error}$.
+
+%=====================================================================
+\section{Implementations and benchmarks}
+All implementations use log-space acceptance with a cached $\log p$,
+$\log p=-(|\mathbf x|^2+|\mathbf a|^2)+|2\mathbf x\cdot\mathbf a|+\operatorname{log1p}(e^{-2|2\mathbf x\cdot\mathbf a|})$,
+and running f64 sums instead of stored chains. The flip negates every component with $a_i\neq0$. $\tau$ is
+estimated from the spread of chain means, $\tau=N\operatorname{Var}(\bar q_c)/(2\operatorname{Var}q)$.
+\begin{itemize}
+\item \texttt{impl/numpy\_vec}: state $(n_\text{chains},d)$, all chains stepped at once.
+\item \texttt{impl/cpp}: C++17, OpenMP (one chain per thread), \texttt{-O3 -march=native}, xoshiro256++ seeded by splitmix64 per chain.
+\item \texttt{impl/rust}: \texttt{std::thread::scope}, zero dependencies, same RNG and seeding.
+\end{itemize}
+Verification (\texttt{impl/verify.py}, four setups including a Gaussian proposal, far start and $d=10$): all estimates within $3\sigma$
+of exact, and \textbf{C++ and Rust produce bit-identical statistics}.
+
+\begin{table}[H]\centering\small
+\caption{Throughput on a 4-vCPU Xeon @ 2.1\,GHz. ESS/s $=$ steps/s$/(2\tau_\text{ref})$, $\tau_\text{ref}=15.66\pm0.98$ ($d=3$, $\delta=0.5$).}
+\begin{tabular}{llrrrr}\toprule
+implementation & threads & config & steps/s & ESS/s & speed-up\\\midrule
+Python loop (exp 02) & 1 & 8 chains & $4.39\times10^4$ & $1.4\times10^3$ & $1\times$\\
+numpy\_vec & 1 & 64 chains & $1.41\times10^6$ & $4.5\times10^4$ & $32\times$\\
+numpy\_vec & 1 & 1024 chains & $8.35\times10^6$ & $2.7\times10^5$ & $190\times$\\
+numpy\_vec & 1 & 8192 chains & $1.11\times10^7$ & $3.5\times10^5$ & $253\times$\\
+C++ & 1 / 2 / 4 & 64 chains & $2.33 / 4.45 / 9.27\times10^7$ & $3.0\times10^6$ (4 thr.) & $2111\times$\\
+Rust & 1 / 2 / 4 & 64 chains & $2.04 / 3.94 / 7.30\times10^7$ & $2.3\times10^6$ (4 thr.) & $1663\times$\\\bottomrule
+\end{tabular}\end{table}
+Parallel efficiency at 4 threads: C++ 1.00, Rust 0.90. Rust is $\sim\!12\%$ slower single-threaded.
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\textwidth]{benchmarks/plots/ess_per_s.png}\hfill
+\includegraphics[width=0.49\textwidth]{benchmarks/plots/thread_scaling.png}
+\caption{Effective samples per second and thread scaling.}\end{figure}
+
+%=====================================================================
+\section{Experiments}
+
+\subsection{01 --- Baseline and diagnostics}
+Original code rerun unchanged, with added diagnostics (ddof=1 errors, $\ex{x_0}$, mode fraction, acceptance).
+\begin{center}\small\begin{tabular}{lccc}\toprule
+quantity & estimate & exact & deviation\\\midrule
+$\ex{x^2}$ & $11.4684\pm0.1118$ & $11.1667$ & \dev{+2.70} (ddof=0: \dev{+2.84})\\
+$\ex{x_0}$ & $+0.020\pm0.030$ & $0$ & \dev{+0.66}\\
+$P(x_0>0)$ & $0.5018\pm0.0037$ & $0.5$ & \dev{+0.49}\\
+acceptance & $0.7355$ & & \\\bottomrule\end{tabular}\end{center}
+The $+2.7\sigma$ was checked rather than assumed: over 50 independent seed sets the deviations have mean $+0.01$ and std $1.22$
+(Student $t_9$), only the baseline seeds exceed $2.7\sigma$; 500 pooled batches give $+0.67\sigma$, $N=10^5$ gives $-0.48\sigma$.
+\fig[0.85]{experiments/01_baseline/plots/trace.png}{Trace of batch 0: the flip makes $x_0,x_1$ square waves; $x_2$ diffuses slowly.}
+\fig[0.6]{experiments/01_baseline/plots/check_seeds_deviations.png}{Deviations of 50 repeats vs Student $t_9$; the baseline seeds (red) are a 1-in-50 draw.}
+\takeaway{The sampler is correct; $+2.7\sigma$ is a seed fluctuation. The bottleneck is diffusion within a peak, not mode hopping.}
+
+\subsection{02 --- Robustness: log-space acceptance}
+Change: $\log p$ via \texttt{logaddexp}, accept if $\log u<\Delta\log p$, cache $\log p$. At $\mathbf x_0=\mathbf a$ the chains are
+bit-identical to exp 01 ($r>1\Leftrightarrow\log r>0$), 30\% faster. From $\mathbf x_0=(20,20,20)$ ($\log p=-912$):
+\begin{center}\footnotesize\begin{tabular}{lccc}\toprule
+version & $\ex{x^2}$ & acceptance & note\\\midrule
+original & $400.0$ (error 0) & $0.000$ & $p$ underflows, ratio $=0/0=$ NaN, all rejected\\
+log-space, no burn-in & $49.8\pm1.4$ (\dev{+27}) & 0.696 & transient bias\\
+log-space, burn-in 500 & $11.305\pm0.141$ (\dev{+0.98}) & & correct\\\bottomrule\end{tabular}\end{center}
+The original breaks for $\log p\lesssim-745$ (start $(c,c,c)$, $c\ge19$). Burn-in time $\propto1/\delta$: median 535, 253, 127, 68 steps for $\delta=0.25,0.5,1,2$.
+\fig[0.9]{experiments/02_log-space/plots/burnin.png}{Burn-in from $(20,20,20)$ for several $\delta$.}
+\takeaway{Log-space is strictly better (identical where the original works, never stuck); it fixes robustness, not burn-in.}
+
+\subsection{03 --- Flip on vs.\ off; \texttt{n\_flip} sweep}
+\begin{center}\small\begin{tabular}{lccc}\toprule
+ & $\ex{x^2}$ & $\ex{x_0}$ & $P(x_0>0)$\\\midrule
+flip every 10 & $11.468\pm0.112$ (\dev{+2.70}) & $+0.020\pm0.030$ & 0.502\\
+no flip & $11.168\pm0.147$ (\dev{+0.01}) & $+3.975\pm0.037$ (\dev{+107}) & 1.000\\\bottomrule\end{tabular}\end{center}
+With 200 chains the $\ex{x^2}$ error is independent of \texttt{n\_flip} ($\approx0.0078$, also without flip). Surprise: with all chains
+started at $+\mathbf a$ and a deterministic schedule, large \texttt{n\_flip} biases $\ex{x_0}$ (e.g.\ $+0.197$, $72\sigma$, at
+\texttt{n\_flip}$=1000$, $N=20000$) because every chain gets the same extra segment at $+\mathbf a$; predicted $0.19$. Random start signs remove it.
+\fig[0.9]{experiments/03_flip/plots/nflip_sweep_200chains.png}{Left: $\ex{x^2}$ error vs \texttt{n\_flip}. Right: $\ex{x_0}$ with common vs random starts.}
+\takeaway{$x^2$ does not need the flip; any sign-sensitive observable does. Keep \texttt{n\_flip}$\ll N$ or randomise starts.}
+
+\subsection{04 --- Step size}
+19 values $\delta=0.05\ldots5$, $256$ chains $\times10^6$ steps (C++). All $\ex{x^2}$ within $1.7\sigma$.
+\begin{center}\small\begin{tabular}{cccccc}\toprule
+$\delta$ & 0.05 & 0.2 & 0.5 (baseline) & 1.25 & 5\\\midrule
+acceptance & 0.973 & 0.892 & 0.735 & 0.410 & 0.019\\
+$\tau(x^2)$ & 1287 & 78 & 14.5 (recheck 16.4) & 5.05 & 48\\\bottomrule\end{tabular}\end{center}
+$\tau\propto1/\delta^2$ at small $\delta$ (diffusion), $\propto1/\text{acc}$ at large $\delta$; $\tau(x_0)<\tfrac12$ for $\delta\lesssim1$ (the flip makes $x_0$ antithetic).
+\fig{experiments/04_step-size/plots/delta_sweep.png}{Acceptance, $\tau$, error and ESS per step vs $\delta$.}
+\takeaway{Optimum $\delta\approx1.25$--$1.75$ (acceptance 0.25--0.4): $\tau\approx5$ vs $\approx16$ at $\delta=0.5$, a free $3\times$ gain.}
+
+\subsection{05 --- Run length and number of batches}
+The baseline procedure repeated 100--2000 times (C++ per-chain output) to compare true and estimated errors.
+True error $\propto N^{-0.500}$; error$\cdot\sqrt N=4.79$ vs theory $\sqrt{2\tau\operatorname{Var}q/10}=4.78$.
+At a fixed budget the true error does not depend on the number of batches $n_b$, but the error bar scatters by $1/\sqrt{2(n_b-1)}$
+and deviations follow Student $t_{n_b-1}$: $P(|\text{dev}|>3)=23\%$ ($n_b=2$), 10\% (3), 1.3\% (10).
+\fig{experiments/05_run-length/plots/run_length_batches.png}{Left: error vs $N$. Right: reliability of the error bar vs number of batches.}
+\takeaway{Error $\propto N^{-1/2}$ exactly; use $\ge20$ batches if the error bar itself matters, and judge deviations with Student $t$.}
+
+\subsection{06 --- Error analysis: $\tau$, ESS, blocking, $\hat R$}
+10 stored chains $\times2^{17}$ steps; true errors from 1024 C++ chains. $\tau(x^2)=16.6\pm0.3$, ESS $=3\%$ of the steps.
+\begin{center}\small\begin{tabular}{lcc}\toprule
+method & $\ex{x^2}$ error / true & $\ex{x_0}$ error / true\\\midrule
+naive $\sigma/\sqrt{N}$ & 0.18 & 1.51\\
+batch, 10 chains & 1.50 & 0.89\\
+batch means, 32/chain & 0.94 & 1.00\\
+$\tau$-corrected (ACF, Sokal window) & 1.02 & \textbf{2.89}\\
+blocking (Flyvbjerg--Petersen) & 0.96 & 1.09\\\bottomrule\end{tabular}\end{center}
+Failure found: the flip makes the ACF of $x_0$ oscillate (period $\approx28$ steps); Sokal's window stops at $W=11$; summing to $W\gtrsim500$
+gives $\tau=0.22$--$0.24$, in agreement with the true error. $\hat R(x_0)$ without flip is 6.1 with dispersed starts but $1.000$ when all chains start at $+\mathbf a$.
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\textwidth]{experiments/06_error-analysis/plots/tau_x0_window.png}\hfill
+\includegraphics[width=0.40\textwidth]{experiments/06_error-analysis/plots/rhat.png}
+\caption{Left: partial sums $\tau(W)$ for $x_0$ (flip on). Right: $\hat R$ of $x_0$ with half the chains at $\pm\mathbf a$.}\end{figure}
+\takeaway{Naive errors are $5.8\times$ too small; blocking is the most robust estimator. $\hat R$ cannot detect a mode no chain visits.}
+
+\subsection{07 --- Dimension}
+$d=1\ldots50$; (A) $|\mathbf a|=\sqrt{32}$ fixed, (B) $a_i=4$; $\delta=0.5$, $0.5\sqrt{3/d}$, $1.25\sqrt{3/d}$; $128\times2\cdot10^6$ (C++).
+All 42 runs correct ($\chi^2/\text{ndf}=1.26$). With $\delta\propto1/\sqrt d$ acceptance stays constant and $\tau\propto d$ ($\approx1.8d$);
+fixed $\delta$ is mistuned at small $d$ and its acceptance falls to 0.15 at $d=50$. In (B) $\operatorname{Var}q\propto1/d$ cancels $\tau\propto d$.
+The flip must negate all components with $a_i\ne0$ (full inversion in B), and then mixes modes $56$ apart at $d=50$.
+\fig{experiments/07_dimension/plots/dimension.png}{Acceptance, $\tau$ and relative error vs $d$ for both variants.}
+\takeaway{Scale $\delta\propto1/\sqrt d$ at acceptance $\approx0.4$; $\tau$ grows only linearly. Example: B, $d=50$: $16.49936\pm0.00059$ (\dev{-1.08}).}
+
+\subsection{08 --- Proposal shape}
+Uniform cube vs Gaussian at matched acceptance (bisection, then $512\times10^6$): the ratio $\tau_g/\tau_u$ is 1.09, 1.15, 1.09, 1.02 and 0.89 at acceptance 0.25, 0.35, 0.45, 0.60 and 0.74; weighted mean $1.03\pm0.04$. A suspected seeding bug (two $\tau$ outliers) was ruled out by a 40-seed test
+(scatter 9.8\% vs 8.9\% expected).
+\fig[0.85]{experiments/08_proposal-shape/plots/proposal_shape.png}{Acceptance vs proposal std, and $\tau$ vs acceptance.}
+\takeaway{Shape barely matters; tuning the acceptance to 0.25--0.45 gains $3$--$4\times$.}
+
+\subsection{09 --- Breaking the flip}
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}\begin{tabular}{llccc}\toprule
+case & flip & $\ex{x^2}$ & key observable & flip acc.\\\midrule
+$\mathbf a=(4,4,1)$ & deterministic & $11.26706\pm0.00557$ (\dev{-41.8}) & exact 11.5 & 1\\
+ & MH, every 10 steps & $11.50028\pm0.00507$ (\dev{+0.06}) & & 0.158\\
+ & full inversion $\mathbf x\to-\mathbf x$ & $11.49122\pm0.00487$ (\dev{-1.80}) & & 1\\
+$w=0.8/0.2$ & deterministic & \dev{+0.07} & $\ex{x_0}=0.000$ vs 2.4 (\dev{-2814}) & 1\\
+ & MH, every 10 steps & \dev{-0.68} & $\ex{x_0}=2.3996\pm0.0026$, $P=0.8000$ & 0.400\\\bottomrule\end{tabular}\end{center}
+In case 1 the bias shows only in $x_2^2$ (the chain never relaxes in $x_2$ between flips). MH acceptance $0.8\cdot0.25+0.2=0.40$ as predicted.
+The ``every 10th accepted step'' schedule showed no bias at 10$\times$ statistics, but only the fixed schedule is provably exact.
+\fig[0.95]{experiments/09_asymmetric-flip/plots/deviations.png}{Deviations from exact for the flip variants (clipped at $\pm50\sigma$).}
+\takeaway{A deterministic move is valid only for an exact symmetry; accepting it with $\min(1,p(F\mathbf x)/p(\mathbf x))$ removes the bias.}
+
+\subsection{10 --- Peak separation without the flip}
+$\mathbf a=|\mathbf a|(1,1,0)/\sqrt2$, no flip, $64\times10^7$ steps per point (C++), mode switches counted with hysteresis ($s=\mathbf x\cdot\mathbf a/|\mathbf a|^2$ crossing $\mp\tfrac12$).
+The switch rate $\propto e^{-0.85|\mathbf a|^2}$ ($\delta=1.25$) and $e^{-0.94|\mathbf a|^2}$ ($\delta=0.5$), close to the barrier $|\mathbf a|^2-\ln2$.
+The walk stops crossing at $|\mathbf a|\approx2.5$--$2.9$ for $10^4$ steps and $4.2$--$4.6$ for $6.4\cdot10^8$ steps; at $|\mathbf a|=4$ the mode fraction is
+$0.693\pm0.037$ (\dev{+5.2}). The baseline $|\mathbf a|^2=32$ would need $\sim10^{13}$--$10^{15}$ steps per crossing.
+\fig[0.95]{experiments/10_separation/plots/separation.png}{Left: switch rate vs $|\mathbf a|^2$ with Arrhenius fits. Right: mode-fraction error.}
+\takeaway{Without the flip, mode mixing dies exponentially in $|\mathbf a|^2$; $\ex{x^2}$ stays correct, sign-sensitive observables do not.}
+
+\subsection{11 --- More peaks: jump to another centre}
+Move: $k=$ nearest centre, $j\ne k$ uniform, $\mathbf x'=\mathbf x+\mathbf m_j-\mathbf m_k$, rejected unless nearest$(\mathbf x')=j$
+(reversibility), else accepted with $\min(1,p(\mathbf x')/p(\mathbf x))$.
+\begin{center}\small\begin{tabular}{llr@{\,$\pm$\,}lrr}\toprule
+config & sampler & \multicolumn{2}{c}{$\ex{x^2}$} & dev & occupancy $\chi^2/K$\\\midrule
+K3 ring, exact 5.83333 & plain & 5.83155 & 0.00196 & $-0.9$ & 808/3\\
+ & $\pm$flip det & 5.54297 & 0.00241 & $\mathbf{-120}$ & 7.5/3\\
+ & centre jumps & 5.83337 & 0.00122 & $+0.03$ & 7.1/3\\\midrule
+K4 tetrahedron, exact 8.83333 & plain & 8.83336 & 0.00239 & $+0.01$ & $10^{22}/4$\\
+ & $\pm$flip det & 8.83498 & 0.00242 & $+0.68$ & $5\cdot10^5/4$\\
+ & centre jumps & 8.83547 & 0.00175 & $+1.22$ & 1.7/4\\\midrule
+K5 random, exact 13.70846 & plain & 14.880 & 0.528 & $+2.2$ & 106/5\\
+ & $\pm$flip det & 4.14674 & 0.00420 & $\mathbf{-2277}$ & $2\cdot10^9/5$\\
+ & centre jumps & 13.71720 & 0.01316 & $+0.66$ & 1.1/5\\\bottomrule\end{tabular}\end{center}
+Note that the plain sampler gets $\ex{x^2}$ right in K4 while the occupancies are off by $10^{22}$: $x^2$ is nearly the same in every peak.
+Jump acceptance 1.000 (K3, equal weights), 0.667 (K4) and 0.666 (K5); for K4 it is predicted as $\sum_kw_k\frac1{K-1}\sum_{j\ne k}\min(1,w_j/w_k)$.
+\fig{experiments/11_k-peaks/plots/occupancy.png}{Mode occupancies: exact, plain Metropolis and centre jumps.}
+\takeaway{The Metropolis-accepted centre jump generalises the flip to any number of peaks and weights.}
+
+\subsection{12 --- Exact (iid) sampling reference}
+Same budget as the original (10$\times$1000): $\ex{x^2}=11.15977\pm0.02253$ (\dev{-0.31}), expected iid error 0.0270 vs 0.149 for the
+MCMC baseline, i.e.\ $2\tau=30$ ($\tau=15.2$, consistent with exp 04/06). At the optimal $\delta$ the factor is $\approx10$.
+\fig[0.55]{experiments/12_iid-reference/plots/iid_vs_mcmc.png}{Error vs samples: iid vs MCMC at $\delta=0.5$ and $1.25$.}
+\takeaway{One baseline MCMC step is worth $\approx1/30$ of an independent sample.}
+
+\subsection{13 --- Parallel tempering}
+10 temperatures geometric $1\ldots40$, step $\delta\sqrt T$, even/odd neighbour swaps; compared at equal numbers of $\log p$ evaluations.
+\begin{center}\small\begin{tabular}{lccc}\toprule
+case & plain & symmetry move & PT\\\midrule
+$\pm\mathbf a$, $|\mathbf a|^2=32$ & $\ex{x_0}$ \dev{+7156} & $11.16532\pm0.00228$ & $11.17121\pm0.00331$ (\dev{+1.4})\\
+$\pm\mathbf a$, $|\mathbf a|^2=72$ & $\ex{x_0}$ \dev{+10733} & $24.49829\pm0.00342$ & $24.48982\pm0.00448$ (\dev{-2.3})\\
+$w=0.8/0.2$ & $\ex{x_0}$ \dev{+2863} & MH flip $\ex{x_0}=2.4007$ & $\ex{x_0}=2.3965\pm0.0115$\\
+K4 tetrahedron & occ.\ $\chi^2=5\cdot10^{16}$ & jumps $8.83249\pm0.00148$ & $8.83187\pm0.00315$ (\dev{-0.5})\\
+K5 random & $14.84\pm0.59$ & jumps $13.70166\pm0.00960$ & $13.66180\pm0.03393$ (\dev{-1.4})\\\bottomrule\end{tabular}\end{center}
+Swap acceptance 0.72--0.78; $\approx220$--$270$ round trips per walker.
+\fig[0.75]{experiments/13_parallel-tempering/plots/occupancy_chi2.png}{Occupancy $\chi^2/K$ for each sampler and case.}
+\takeaway{PT is correct everywhere with no knowledge of the symmetry; where a symmetry or the centres are known, the dedicated move is $1.4$--$3.5\times$ more precise on $\ex{x^2}$ at equal cost.}
+
+%=====================================================================
+\section{Summary of results}
+\begin{table}[H]\centering\scriptsize
+\begin{tabularx}{\textwidth}{@{}llllrX@{}}\toprule
+\# & experiment & $\ex{x^2}\pm$ err & exact & dev & takeaway\\\midrule
+01 & baseline & $11.468\pm0.112$ & 11.167 & $+2.70$ & correct; seed fluctuation (500 batches: $+0.7\sigma$)\\
+02 & log-space, far start & $11.305\pm0.141$ & 11.167 & $+0.98$ & original stuck (0/0); log-space needs burn-in $\propto1/\delta$\\
+03 & flip off & $11.168\pm0.147$ & 11.167 & $+0.01$ & $x^2$ fine, $\ex{x_0}=3.97$ ($+107\sigma$)\\
+04 & step size, $\delta=1.25$ & $11.16629\pm0.00053$ & 11.16667 & $-0.71$ & $\tau$ 16 $\to$ 5 at acceptance 0.4\\
+05 & run length & true err $\propto N^{-0.500}$ & --- & $-0.02$ & error bar scatter $1/\sqrt{2(n-1)}$, Student $t$\\
+06 & error analysis & $11.16692\pm0.01275$ & 11.16667 & $+0.02$ & naive $5.8\times$ too small; blocking robust; $\hat R$ can be fooled\\
+07 & dimension, B $d=50$ & $16.49936\pm0.00059$ & 16.5 & $-1.08$ & $\delta\propto1/\sqrt d$, $\tau\propto d$\\
+08 & Gaussian proposal & $11.16727\pm0.00038$ & 11.16667 & $+1.58$ & shape irrelevant ($1.03\pm0.04$)\\
+09 & asym., det.\ / MH flip & $11.267$ / $11.50028\pm0.00507$ & 11.5 & $-41.8$ / $+0.06$ & MH-accepted flip fixes the bias\\
+10 & separation $|\mathbf a|=4$ & frac $0.693\pm0.037$ & 0.5 & $+5.2$ & rate $\propto e^{-0.85|\mathbf a|^2}$\\
+11 & K4, centre jumps & $8.83547\pm0.00175$ & 8.83333 & $+1.22$ & all occupancies correct\\
+12 & iid reference & $11.15977\pm0.02253$ & 11.16667 & $-0.31$ & MCMC step $\approx1/30$ sample\\
+13 & PT, K4 & $8.83187\pm0.00315$ & 8.83333 & $-0.46$ & correct without symmetry knowledge\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Conclusions}
+\textbf{What mattered.}
+(i) Mode mixing: without the flip (or PT, or centre jumps) the chain never leaves its peak for $|\mathbf a|\gtrsim4$, and sign-sensitive
+observables are wrong by thousands of $\sigma$ with tiny error bars. (ii) The validity of the flip: it must be an exact symmetry of $p$,
+otherwise it must be Metropolis-accepted. (iii) Step size: $\delta=0.5$ is $3\times$ less efficient than $\delta\approx1.25$; in $d$ dimensions
+scale $\delta\propto1/\sqrt d$. (iv) Honest errors: naive errors are $5.8\times$ too small; 10 batches give an error bar that is itself $\pm24\%$.
+
+\textbf{What did not matter.} The proposal shape (uniform vs Gaussian), \texttt{n\_flip} for $\ex{x^2}$, and how a fixed budget is split into chains.
+
+\textbf{Surprises.} The original's $+2.7\sigma$ was pure chance; a deterministic flip schedule with a common start biases $\ex{x_0}$ at large
+\texttt{n\_flip}; the ACF-window $\tau$ fails for the oscillating $x_0$ correlations while blocking works; $\hat R=1.000$ for chains that are all
+stuck in the same wrong mode; the asymmetric-flip bias in case 1 is visible only in $x_2^2$.
+
+\textbf{Performance.} C++ (OpenMP) reaches $9.3\times10^7$ steps/s on 4 cores ($2100\times$ the Python loop), Rust $7.3\times10^7$; both
+bit-identical, both scale linearly with threads.
+
+\section{Reproducing}
+\begin{verbatim}
+pip install -r requirements.txt
+(cd impl/cpp && make); (cd impl/rust && cargo build --release)
+(cd impl && python verify.py)
+cd experiments/NN_name && python metro.py > output.txt     # see README for each
+python benchmarks/run_benchmarks.py --build --max-threads 64
+cd report && pdflatex report.tex && pdflatex report.tex
+\end{verbatim}
+All seeds are fixed; each experiment folder contains the exact code, raw output, plots and \texttt{NOTES.md}; \texttt{LOG.md} records every
+failure and dead end.
+\end{document}

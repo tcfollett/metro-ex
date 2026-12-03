@@ -22,3 +22,9 @@ target/
 .DS_Store
 .vscode/
 .idea/
+
+# LaTeX
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc

@@ -3,6 +3,8 @@
 A series of reproducible experiments on a simple Metropolis sampler, plus optimized
 NumPy / C++ / Rust implementations. The original brief is in [`PROMPT.md`](PROMPT.md);
 the day-by-day diary (including failures) is in [`LOG.md`](LOG.md).
+A 12-page LaTeX report with all results, tables and plots is in
+[`report/report.pdf`](report/report.pdf) (source `report/report.tex`).
 
 ## Layout
 
@@ -13,6 +15,7 @@ the day-by-day diary (including failures) is in [`LOG.md`](LOG.md).
 | `common/` | shared helpers (exact values, autocorrelation/ESS, blocking, plotting) |
 | `impl/` | optimized samplers: `numpy_vec/`, `cpp/`, `rust/` |
 | `benchmarks/` | speed comparisons and thread scaling |
+| `report/` | LaTeX report (`report.tex`, compiled `report.pdf`) |
 
 ## Target distribution
 
@@ -77,7 +80,7 @@ $(\text{estimate}-\text{exact})/\text{error}$ in units of the error bar.
 
 ## Results summary
 
-_(filled in as experiments are completed; errors with ddof=1)_
+_(errors with ddof=1; deviation = (estimate − exact)/error; details in each experiment's `NOTES.md`)_
 
 | # | experiment | key parameters | $\langle x^2\rangle$ ± err | exact | dev (σ) | acc. rate | takeaway |
 |---|---|---|---|---|---|---|---|
@@ -127,6 +130,33 @@ Thread scaling (steps/s, parallel efficiency = speed-up / threads):
 ![ESS per second](benchmarks/plots/ess_per_s.png)
 ![thread scaling](benchmarks/plots/thread_scaling.png)
 
+## Conclusions
+
+**What mattered**
+
+1. **Mode mixing.** Without the flip, or parallel tempering, or centre jumps, the chain never leaves its peak for |a| ≳ 4 (switch rate ∝ e^(−0.85|a|²); |a|²=32 would need ~10¹³–10¹⁵ steps).
+   Sign-sensitive observables are then wrong by thousands of σ, with tiny error bars (exp 03, 10, 13).
+2. **Validity of the flip.** A deterministic flip is exact only for an exact symmetry of p. Otherwise it is wrong by 42σ to 2800σ (exp 09, 11).
+   Accepting it with min(1, p(Fx)/p(x)) fixes that. The centre-jump move generalises it to K peaks with any weights.
+3. **Step size.** δ = 0.5 (acceptance 0.74) is 3× less efficient than δ ≈ 1.25–1.75 (acceptance 0.25–0.4): τ goes from 16 to 5 (exp 04).
+   In d dimensions, scale δ ∝ 1/√d; τ then grows only ∝ d (exp 07).
+4. **Honest errors.** Naive errors are 5.8× too small (exp 06). Blocking is the most robust estimator.
+   With 10 batches the error bar is itself uncertain by ±24%, so judge deviations with Student t (exp 05).
+5. **Log-space acceptance.** It is needed for robustness: the original gets stuck forever at 0/0 from a far start (exp 02).
+
+**What did not matter:** the proposal shape (uniform vs Gaussian, τ ratio 1.03 ± 0.04), `n_flip` for ⟨x²⟩, and how a fixed budget is split into chains.
+
+**Surprises**
+
+- The original's +2.7σ was pure chance (1 in 50 seed sets).
+- A deterministic flip schedule with a common start biases ⟨x₀⟩ at large `n_flip`.
+- The ACF/Sokal τ fails for the oscillating x₀ correlations (2.9× wrong), while blocking works.
+- R̂ = 1.000 for chains that are all stuck in the same mode.
+- The asymmetric-flip bias shows only in x₂².
+- One baseline MCMC step is worth ~1/30 of an iid sample.
+
+**Performance:** C++/OpenMP reaches 9.3·10⁷ steps/s on 4 cores, 2100× the original Python loop. Rust reaches 7.3·10⁷ steps/s and is bit-identical.
+
 ## Reproducing
 
 ```bash
@@ -134,6 +164,7 @@ pip install -r requirements.txt            # numpy, scipy, matplotlib
 (cd impl/cpp && make)                      # C++17 + OpenMP  -> impl/cpp/build/metro_cpp
 (cd impl/rust && cargo build --release)    # Rust, no deps   -> impl/rust/target/release/metro_rust
 (cd impl && python verify.py)              # all implementations vs exact, cpp == rust bit for bit
+(cd report && pdflatex report.tex && pdflatex report.tex)   # rebuild the PDF report
 ```
 
 Every experiment runs from its own folder and writes `output*.txt` and `plots/`. All seeds are fixed, so outputs are reproducible.
