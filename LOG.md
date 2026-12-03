@@ -43,3 +43,12 @@ Chronological diary of everything tried, including failures and dead ends.
 - Log-space version reproduces exp 01 bit-for-bit at x0 = a (same random stream), 30% faster.
 - Original from (20,20,20): p underflows to 0, ratio = 0/0 = nan, **0 acceptances**, `<x^2> = 400` with zero error. Breaks at log p ≲ −745 (c ≥ 19 for start (c,c,c)).
 - Log version moves fine but needs burn-in: without it +27σ; 500 steps discarded → +1.0σ. Burn-in time ∝ 1/δ (≈250 steps at δ = 0.5).
+
+## 2026-12-03 — exp 03: flip on/off, n_flip sweep
+
+- No flip: `<x^2> = 11.168 ± 0.147` (+0.01σ) but `<x_0> = +3.975 ± 0.037` (+107σ), frac(x0>0) = 1.000. The error bar is tiny and wrong.
+- Issue noted: with zero spread the mode-fraction deviation prints `+inf` plus a divide-by-zero warning. Kept, since it's informative.
+- n_flip sweep (10 batches) was too noisy for the `<x^2>` error → repeated with 200 chains: the `<x^2>` error is flat (~0.0078) for every n_flip, including off.
+- **Surprise:** `<x_0>` becomes biased for large n_flip (+72σ at n_flip=1000, N=20000) when all chains start at +a. Cause: the
+  deterministic schedule gives every chain the same extra segment at +a (odd number of segments). Predicted 0.19, measured 0.197.
+  Random start signs remove it. Not a flaw of the flip move itself, but a finite-N artefact the error bar can't see.
