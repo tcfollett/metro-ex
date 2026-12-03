@@ -107,3 +107,10 @@ Chronological diary of everything tried, including failures and dead ends.
 - w = 0.8/0.2: deterministic flip forces 50/50 → ⟨x₀⟩ = 0 instead of 2.4 (−2800σ). MH flip: acc 0.40 (= 0.8·0.25 + 0.2), occupancy 0.800.
 - Open question tested: is the MH flip on the "every 10th accepted step" schedule exact? No bias at 10× statistics (P(x₀>0) ± 1e-4).
   The step-count schedule is used/recommended anyway, since it's provably correct.
+
+## 2026-12-03 — exp 08: proposal shape (C++)
+
+- Matched acceptance (bisection): τ_g/τ_u = 1.09, 1.15, 1.09, 1.02, 0.89 at acc 0.25…0.74, weighted mean 1.03 ± 0.04. No real difference;
+  the uniform cube is maybe ~9% better near the optimum (1.8σ).
+- Suspected a correlated-chain/seeding problem (two τ outliers now). Tested 40 seeds: τ scatter 9.8% vs 8.9% expected, mean matches the ACF. Not a bug.
+- Rebuilt the C++/Rust binaries with the mode-switch counter after exp 08 finished; `impl/verify.py` passes, results identical to before, C++ = Rust.

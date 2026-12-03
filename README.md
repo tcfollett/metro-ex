@@ -88,6 +88,7 @@ _(filled in as experiments are completed; errors with ddof=1)_
 | 05 | run length, batches | N = 10³…10⁶ × 10 batches, 100 replicas; n_b = 2…100 at 10⁵ steps, 2000 replicas | (N = 10⁶: true err 0.0045, est. 0.0051) | 11.167 | mean −0.02 | 0.735 | error ∝ N^−0.500; error bar scatter 1/√(2(n_b−1)); deviations are Student t → use ≥ 20 batches |
 | 06 | error analysis | 10 × 2¹⁷ steps, δ = 0.5, stored chains; R-hat with 8 chains | 11.16692 ± 0.01275 (blocking) | 11.16667 | +0.02 | 0.735 | τ = 16.6, naive error 5.8× too small; blocking ≈ true; ACF-window τ fails for oscillating x₀; R-hat blind if all chains start in one mode |
 | 07 | dimension | d = 1…50; fixed \|a\| or a_i = 4; δ = 0.5, 0.5√(3/d), 1.25√(3/d); 128 × 2·10⁶ (C++); e.g. B, d=50, 1.25√(3/d) | 16.49936 ± 0.00059 | 16.5 | −1.08 | 0.38 | all 42 runs correct (χ²/ndf 1.26); δ ∝ 1/√d keeps acc constant and τ ∝ d; flip must negate all components with a_i ≠ 0 |
+| 08 | proposal shape | uniform vs Gaussian at matched acc 0.25…0.74, 512 × 10⁶ (C++); e.g. acc 0.25 Gaussian | 11.16727 ± 0.00038 | 11.16667 | +1.58 | 0.25 | shape barely matters (τ_g/τ_u = 1.03 ± 0.04); step size matters 4× more |
 | 09 | asymmetric p | a = (4,4,1) equal w, and a = (4,4,0) w = 0.8/0.2; 200 × 5·10⁴, δ = 0.5 | det: 11.26706 ± 0.00557 / MH: 11.50028 ± 0.00507 | 11.5 | −41.8 / +0.06 | 0.735 | deterministic flip biased (−42σ in x², or ⟨x₀⟩ = 0 instead of 2.4); MH-accepted flip fixes it |
 
 ## Implementations and benchmarks

@@ -1,0 +1,3 @@
+scatter of the chain-mean tau estimator: delta=1.5 uniform, 256 chains x 1e5 steps, seeds 1..40 (impl/cpp)
+tau: mean 4.805 +- 0.075, relative std 0.098 (expected sqrt(2/255) = 0.089), min 3.90, max 6.07
+<x^2> deviations over 40 seeds: mean -0.08, std 0.85 (expected ~1)
