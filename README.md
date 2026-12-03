@@ -24,8 +24,7 @@ $$
 with baseline $d=3$, $\mathbf{a}=(4,4,0)$.
 
 **Sampler.** Random-walk Metropolis with a uniform proposal
-$\mathbf{x}' = \mathbf{x} + \delta\,\mathbf{u}$, $u_i\sim U(-\tfrac12,\tfrac12)$ (see `baseline/metro.py`
-for the exact convention), accepted with probability $\min(1, p(\mathbf{x}')/p(\mathbf{x}))$.
+$\mathbf{x}' = \mathbf{x} + \delta\,(2\mathbf{r}-1)$, $r_i\sim U(0,1)$, i.e. uniform in the cube $[-\delta,\delta]^d$, accepted with probability $\min(1, p(\mathbf{x}')/p(\mathbf{x}))$.
 Every `n_flip` accepted steps a deterministic "flip" $x_0\to -x_0,\ x_1\to -x_1$ is applied.
 That map $F$ is an involution that preserves volume and, because $a_2=0$ and the two peaks
 have equal weight, satisfies $p(F\mathbf{x}) = p(\mathbf{x})$. So it leaves $p$ invariant and lets
@@ -78,10 +77,11 @@ $(\text{estimate}-\text{exact})/\text{error}$ in units of the error bar.
 
 ## Results summary
 
-_(filled in as experiments are completed)_
+_(filled in as experiments are completed; errors with ddof=1)_
 
 | # | experiment | key parameters | $\langle x^2\rangle$ ± err | exact | dev (σ) | acc. rate | takeaway |
 |---|---|---|---|---|---|---|---|
+| 01 | baseline + diagnostics | d=3, a=(4,4,0), N=1000, δ=0.5, n_flip=10, 10 batches | 11.468 ± 0.112 | 11.167 | +2.70 | 0.736 | correct sampler; +2.7σ is a seed fluctuation (500 batches: +0.7σ) |
 
 ## Reproducing
 

@@ -20,3 +20,12 @@ Chronological diary of everything tried, including failures and dead ends.
   - the acceptance rate is returned but not printed; the error uses `std()` with ddof=0;
   - `ratio = prob_next/prob_cur` with no log: fine near the peaks, divides 0/0 far away (that's experiment 2).
 - Rerun: `<x^2> = 11.4684 ± 0.1061` vs exact 67/6 = 11.1667, i.e. **+2.84σ**. Suspicious; investigated in exp 01.
+
+## 2026-12-03 — exp 01: baseline + diagnostics
+
+- Added diagnostics around the unchanged `metro()` (mode fraction, `<x_0>`, `<|x|^2>`, acceptance, ddof=1, deviation in σ, plots).
+- Result: `<x^2> = 11.4684 ± 0.1118` (ddof=1), exact 11.1667, **+2.70σ**. Acceptance 0.736, mode fraction 0.502 ± 0.004, `<x_0> = 0.02 ± 0.03`.
+- The +2.7σ looked like a possible bias. Checked rather than assumed (`check_seeds.py`): across 50 independent seed sets the deviation has
+  mean +0.01 and std 1.22 (≈ Student t with 9 dof); 500 pooled batches give +0.67σ; N=10⁵ gives −0.48σ.
+  **Conclusion: a fluctuation, not a bug.** Seeds 10..19 are a ~1-in-50 draw.
+- Seen in the trace: the flip mixes the modes fast, while the within-mode motion (esp. `x_2`) is slow at δ=0.5.
