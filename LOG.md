@@ -64,3 +64,11 @@ Chronological diary of everything tried, including failures and dead ends.
 - Benchmarks (4 vCPU Xeon @ 2.1 GHz): Python loop 4.4e4 steps/s; numpy_vec 1.4e6 (64 chains) – 1.1e7 (8192 chains);
   C++ 2.3e7 (1 thr) → 9.3e7 (4 thr, efficiency 1.00); Rust 2.0e7 → 7.3e7 (0.90). τ_ref = 15.7 ± 1.0.
   Rust is ~12% slower than C++ single-threaded (probably bounds checks in the inner loop; not chased further).
+
+## 2026-12-03 — exp 04: step-size sweep (C++)
+
+- 19 values δ = 0.05…5, 256 chains × 10⁶ steps each (100 s total). All `<x^2>` within 1.7σ of exact.
+- Optimum τ ≈ 5 at δ ≈ 1.25–2 (acceptance 0.2–0.4); baseline δ = 0.5 (acc 0.74) has τ ≈ 16, so it's **3× less efficient**.
+- τ ∝ 1/δ² for small δ (diffusion), ∝ 1/acc for large δ. τ(x_0) < 1/2 for δ ≲ 1: the flip makes x_0 antithetic.
+- Suspicious τ at δ = 0.3 (50 vs trend ~37). Rechecked with 1024 chains, 2 seeds → 37–41: an estimator fluctuation
+  (points correlated across δ by the shared seed). Full-ACF cross-check agrees within 1.7σ.

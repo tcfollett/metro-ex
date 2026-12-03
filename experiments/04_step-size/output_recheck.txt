@@ -1,0 +1,9 @@
+recheck of tau at small delta: 1024 chains x 1e6 steps, seeds 40, 41 (sweep used 256 chains, seed 4)
+  delta=0.2  seed=40: tau =   86.73 +-  3.83   tau*delta^2 = 3.47   <x^2> dev +1.74
+  delta=0.2  seed=41: tau =   88.64 +-  3.92   tau*delta^2 = 3.55   <x^2> dev +0.44
+  delta=0.3  seed=40: tau =   40.56 +-  1.79   tau*delta^2 = 3.65   <x^2> dev +0.02
+  delta=0.3  seed=41: tau =   37.44 +-  1.66   tau*delta^2 = 3.37   <x^2> dev -0.66
+  delta=0.4  seed=40: tau =   24.19 +-  1.07   tau*delta^2 = 3.87   <x^2> dev -0.19
+  delta=0.4  seed=41: tau =   24.38 +-  1.08   tau*delta^2 = 3.90   <x^2> dev +0.23
+  delta=0.5  seed=40: tau =   16.00 +-  0.71   tau*delta^2 = 4.00   <x^2> dev -0.82
+  delta=0.5  seed=41: tau =   16.88 +-  0.75   tau*delta^2 = 4.22   <x^2> dev -0.47

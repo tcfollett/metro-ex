@@ -84,6 +84,7 @@ _(filled in as experiments are completed; errors with ddof=1)_
 | 01 | baseline + diagnostics | d=3, a=(4,4,0), N=1000, δ=0.5, n_flip=10, 10 batches | 11.468 ± 0.112 | 11.167 | +2.70 | 0.736 | correct sampler; +2.7σ is a seed fluctuation (500 batches: +0.7σ) |
 | 02 | log-space, far start | as 01 but x0=(20,20,20), burn-in 500 | 11.305 ± 0.141 | 11.167 | +0.98 | 0.70 | original never moves from far away (p underflows, 0/0); log-space works but needs burn-in ∝ 1/δ |
 | 03 | flip off | as 01, n_flip = off | 11.168 ± 0.147 | 11.167 | +0.01 | 0.731 | x² fine without flip, but <x_0> = 3.97 ± 0.04 (+107σ); x² error independent of n_flip; large n_flip + common start biases <x_0> |
+| 04 | step size | δ = 0.05…5, 256 chains × 10⁶ (C++); best δ = 1.25 | 11.16629 ± 0.00053 | 11.16667 | −0.71 | 0.41 | optimum δ ≈ 1.25–1.75 (acc 0.25–0.4): τ ≈ 5 vs 16 at the baseline δ = 0.5 → 3× fewer steps |
 
 ## Implementations and benchmarks
 
