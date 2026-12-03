@@ -1,0 +1,92 @@
+# Metropolis MCMC on a two-peak Gaussian mixture
+
+A series of reproducible experiments on a simple Metropolis sampler, plus optimized
+NumPy / C++ / Rust implementations. The original brief is in [`PROMPT.md`](PROMPT.md);
+the day-by-day diary (including failures) is in [`LOG.md`](LOG.md).
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `baseline/metro.py` | the original code, unchanged |
+| `experiments/NN_name/` | one folder per experiment: `metro.py` (exact code run), `output.txt`, `plots/`, `NOTES.md` |
+| `common/` | shared helpers (exact values, autocorrelation/ESS, blocking, plotting) |
+| `impl/` | optimized samplers: `numpy_vec/`, `cpp/`, `rust/` |
+| `benchmarks/` | speed comparisons and thread scaling |
+
+## Target distribution
+
+$$
+p(\mathbf{x}) \propto e^{-|\mathbf{x}-\mathbf{a}|^2} + e^{-|\mathbf{x}+\mathbf{a}|^2},
+\qquad \mathbf{x}\in\mathbb{R}^d,
+$$
+
+with baseline $d=3$, $\mathbf{a}=(4,4,0)$.
+
+**Sampler.** Random-walk Metropolis with a uniform proposal
+$\mathbf{x}' = \mathbf{x} + \delta\,\mathbf{u}$, $u_i\sim U(-\tfrac12,\tfrac12)$ (see `baseline/metro.py`
+for the exact convention), accepted with probability $\min(1, p(\mathbf{x}')/p(\mathbf{x}))$.
+Every `n_flip` accepted steps a deterministic "flip" $x_0\to -x_0,\ x_1\to -x_1$ is applied.
+That map $F$ is an involution that preserves volume and, because $a_2=0$ and the two peaks
+have equal weight, satisfies $p(F\mathbf{x}) = p(\mathbf{x})$. So it leaves $p$ invariant and lets
+the chain hop between the modes at $\pm\mathbf{a}$, which are otherwise separated by a barrier of
+height $\sim e^{-|\mathbf{a}|^2} = e^{-32}$.
+
+## Exact results
+
+**Single Gaussian.** A peak $e^{-\beta|\mathbf{x}-\mathbf{m}|^2}$ is a normal density
+$\mathcal{N}(\mathbf{m}, \sigma^2 I)$ with
+$$
+\beta = \frac{1}{2\sigma^2} \;\Longrightarrow\; \sigma^2 = \frac{1}{2\beta},
+$$
+so for $\beta = 1$, $\sigma^2 = \tfrac12$. Each component is independent, with
+$\langle x_i\rangle = m_i$ and $\langle x_i^2\rangle = \operatorname{Var}(x_i) + m_i^2 = \sigma^2 + m_i^2$.
+
+**Mixture of $K$ peaks.** For
+$p(\mathbf{x}) = \sum_k w_k\, \mathcal{N}(\mathbf{x};\mathbf{m}_k,\sigma^2 I)$ with $\sum_k w_k = 1$,
+the expectation of any $f$ is the weighted sum of the per-peak expectations
+(linearity of the integral). All peaks have the same width, so all have the same normalization
+$(\pi/\beta)^{d/2}$, and the unnormalized weights in front of the exponentials are the true mixture weights. Hence
+$$
+\langle x_i\rangle = \sum_k w_k\, m_{k,i},
+\qquad
+\langle x_i^2\rangle = \sigma^2 + \sum_k w_k\, m_{k,i}^2 .
+$$
+
+**Two equal peaks at $\pm\mathbf{a}$** ($w_\pm = \tfrac12$, $\sigma^2=\tfrac12$):
+$$
+\langle x_i\rangle = 0,\qquad
+\langle x_i^2\rangle = a_i^2 + \tfrac12,\qquad
+\langle |\mathbf{x}|^2\rangle = |\mathbf{a}|^2 + \tfrac d2,
+$$
+and the quantity the code estimates, `(seq**2).mean()`, averages over steps **and** components:
+$$
+\langle x^2\rangle \equiv \frac1d\sum_i \langle x_i^2\rangle = \frac{|\mathbf{a}|^2}{d} + \frac12 .
+$$
+
+Baseline ($d=3$, $\mathbf{a}=(4,4,0)$, $|\mathbf{a}|^2=32$):
+
+| quantity | exact |
+|---|---|
+| $\langle x^2\rangle$ | $32/3 + 1/2 = 67/6 \approx 11.1667$ |
+| $\langle \lvert\mathbf{x}\rvert^2\rangle$ | $32 + 3/2 = 33.5$ |
+| $\langle x_0\rangle$ | $0$ |
+| fraction of time with $x_0>0$ | $1/2$ (up to the $\approx 10^{-15}$ mass of each peak on the wrong side of $x_0=0$) |
+
+Every result in this repo is reported as an estimate $\pm$ error, together with the deviation
+$(\text{estimate}-\text{exact})/\text{error}$ in units of the error bar.
+
+## Results summary
+
+_(filled in as experiments are completed)_
+
+| # | experiment | key parameters | $\langle x^2\rangle$ ± err | exact | dev (σ) | acc. rate | takeaway |
+|---|---|---|---|---|---|---|---|
+
+## Reproducing
+
+```bash
+pip install -r requirements.txt
+```
+
+Each experiment is run from its own folder, e.g. `cd experiments/01_baseline && python metro.py | tee output.txt`.

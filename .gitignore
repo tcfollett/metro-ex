@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# C++ build
+build/
+cmake-build-*/
+*.o
+*.so
+*.a
+impl/cpp/metro_cpp
+
+# Rust
+target/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
