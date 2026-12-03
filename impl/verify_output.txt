@@ -1,0 +1,21 @@
+== baseline d=3 a=(4,4,0)
+   cpp       acc 0.7354  tau  20.03 | <x^2> 11.16707±0.00213 (exact 11.1667) +0.19σ | <x_0> 0.00067±0.00030 (exact 0) +2.26σ | frac(x0>0) 0.50006±0.00003 (exact 0.5) +1.88σ
+   rust      acc 0.7354  tau  20.03 | <x^2> 11.16707±0.00213 (exact 11.1667) +0.19σ | <x_0> 0.00067±0.00030 (exact 0) +2.26σ | frac(x0>0) 0.50006±0.00003 (exact 0.5) +1.88σ
+   numpy_vec acc 0.7354  tau  14.47 | <x^2> 11.15531±0.00405 (exact 11.1667) -2.80σ | <x_0> 0.00131±0.00078 (exact 0) +1.68σ | frac(x0>0) 0.50013±0.00009 (exact 0.5) +1.45σ
+   cpp vs rust statistics bit-identical: True
+== gauss proposal, far start + burn-in
+   cpp       acc 0.4543  tau   5.72 | <x^2> 11.16658±0.00114 (exact 11.1667) -0.07σ | <x_0> 0.00099±0.00051 (exact 0) +1.93σ | frac(x0>0) 0.50010±0.00006 (exact 0.5) +1.61σ
+   rust      acc 0.4543  tau   5.72 | <x^2> 11.16658±0.00114 (exact 11.1667) -0.07σ | <x_0> 0.00099±0.00051 (exact 0) +1.93σ | frac(x0>0) 0.50010±0.00006 (exact 0.5) +1.61σ
+   numpy_vec acc 0.4543  tau   7.27 | <x^2> 11.16541±0.00287 (exact 11.1667) -0.44σ | <x_0> 0.00089±0.00135 (exact 0) +0.66σ | frac(x0>0) 0.50011±0.00015 (exact 0.5) +0.74σ
+   cpp vs rust statistics bit-identical: True
+== d=10, a_i=4, delta=0.2
+   cpp       acc 0.7985  tau 124.19 | <x^2> 16.50183±0.00355 (exact 16.5) +0.51σ | <x_0> 0.00002±0.00023 (exact 0) +0.07σ | frac(x0>0) 0.50001±0.00003 (exact 0.5) +0.27σ
+   rust      acc 0.7985  tau 124.19 | <x^2> 16.50183±0.00355 (exact 16.5) +0.51σ | <x_0> 0.00002±0.00023 (exact 0) +0.07σ | frac(x0>0) 0.50001±0.00003 (exact 0.5) +0.27σ
+   numpy_vec acc 0.7986  tau  89.60 | <x^2> 16.50162±0.00673 (exact 16.5) +0.24σ | <x_0> 0.00020±0.00056 (exact 0) +0.36σ | frac(x0>0) 0.50001±0.00007 (exact 0.5) +0.11σ
+   cpp vs rust statistics bit-identical: True
+== d=1, a=(3), n_flip=3
+   cpp       acc 0.7293  tau   3.00 | <x^2> 9.50005±0.00132 (exact 9.5) +0.04σ | <x_0> -0.00028±0.00026 (exact 0) -1.05σ | frac(x0>0) 0.49996±0.00004 (exact 0.5) -1.01σ
+   rust      acc 0.7293  tau   3.00 | <x^2> 9.50005±0.00132 (exact 9.5) +0.04σ | <x_0> -0.00028±0.00026 (exact 0) -1.05σ | frac(x0>0) 0.49996±0.00004 (exact 0.5) -1.01σ
+   numpy_vec acc 0.7292  tau   4.99 | <x^2> 9.50284±0.00380 (exact 9.5) +0.75σ | <x_0> 0.00034±0.00060 (exact 0) +0.57σ | frac(x0>0) 0.50011±0.00009 (exact 0.5) +1.32σ
+   cpp vs rust statistics bit-identical: True
+ALL OK

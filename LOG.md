@@ -52,3 +52,15 @@ Chronological diary of everything tried, including failures and dead ends.
 - **Surprise:** `<x_0>` becomes biased for large n_flip (+72σ at n_flip=1000, N=20000) when all chains start at +a. Cause: the
   deterministic schedule gives every chain the same extra segment at +a (odd number of segments). Predicted 0.19, measured 0.197.
   Random start signs remove it. Not a flaw of the flip move itself, but a finite-N artefact the error bar can't see.
+
+## 2026-12-03 — optimized implementations + benchmarks
+
+- `impl/cpp` (OpenMP, xoshiro256++), `impl/rust` (std only, same RNG and seeding), `impl/numpy_vec`; common CLI and output.
+  τ is estimated from the spread of chain means, so nothing is stored.
+- Rust compiler warning "value assigned to `xa` is never read": correct, since the flip updated a cached `x·a` that is recomputed
+  every step anyway. Removed in both (results unchanged).
+- First Rust output printed `7.7e7` vs C++ `7.7e+07`. Added C-style formatting so the outputs are diffable.
+- `impl/verify.py`: 4 setups, all within 3σ; **C++ and Rust bit-identical** in all of them.
+- Benchmarks (4 vCPU Xeon @ 2.1 GHz): Python loop 4.4e4 steps/s; numpy_vec 1.4e6 (64 chains) – 1.1e7 (8192 chains);
+  C++ 2.3e7 (1 thr) → 9.3e7 (4 thr, efficiency 1.00); Rust 2.0e7 → 7.3e7 (0.90). τ_ref = 15.7 ± 1.0.
+  Rust is ~12% slower than C++ single-threaded (probably bounds checks in the inner loop; not chased further).

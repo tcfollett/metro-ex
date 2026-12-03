@@ -1,0 +1,130 @@
+{
+ "machine": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs",
+ "date": "2026-12-03",
+ "params": "d=3 a=(4,4,0) delta=0.5 n_flip=10",
+ "n_chains": 64,
+ "N": 1000000,
+ "tau_ref": 15.6616,
+ "tau_ref_err": 0.9798073107422463,
+ "rows": [
+  {
+   "impl": "python loop (exp 02)",
+   "threads": 1,
+   "config": "8 chains",
+   "steps_per_s": 43926.50953292251,
+   "ESS_per_s": 1402.3634090042688,
+   "speedup_vs_python": 1.0
+  },
+  {
+   "impl": "numpy_vec",
+   "threads": 1,
+   "config": "64 chains",
+   "steps_per_s": 1410800.0,
+   "x2": "        : 11.164205 +- 0.003220   exact 11.166667   dev -0.76 sigma",
+   "ESS_per_s": 45040.09807427083,
+   "speedup_vs_python": 32.117279861324256
+  },
+  {
+   "impl": "numpy_vec",
+   "threads": 1,
+   "config": "1024 chains",
+   "steps_per_s": 8350200.0,
+   "x2": "        : 11.173916 +- 0.003589   exact 11.166667   dev +2.02 sigma",
+   "ESS_per_s": 266581.9584205956,
+   "speedup_vs_python": 190.0947762248581
+  },
+  {
+   "impl": "numpy_vec",
+   "threads": 1,
+   "config": "8192 chains",
+   "steps_per_s": 11099000.0,
+   "x2": "        : 11.162520 +- 0.003469   exact 11.166667   dev -1.20 sigma",
+   "ESS_per_s": 354337.9986719109,
+   "speedup_vs_python": 252.67202238505664
+  },
+  {
+   "impl": "cpp",
+   "threads": 1,
+   "config": "64 chains",
+   "steps_per_s": 23254000.0,
+   "x2": "        : 11.167067 +- 0.002134   exact 11.166667   dev +0.19 sigma",
+   "ESS_per_s": 742389.0279409512,
+   "speedup_vs_python": 529.3841975441127
+  },
+  {
+   "impl": "cpp",
+   "threads": 2,
+   "config": "64 chains",
+   "steps_per_s": 44483000.0,
+   "x2": "        : 11.167067 +- 0.002134   exact 11.166667   dev +0.19 sigma",
+   "ESS_per_s": 1420129.4886857027,
+   "speedup_vs_python": 1012.668670308539
+  },
+  {
+   "impl": "cpp",
+   "threads": 4,
+   "config": "64 chains",
+   "steps_per_s": 92749000.0,
+   "x2": "        : 11.167067 +- 0.002134   exact 11.166667   dev +0.19 sigma",
+   "ESS_per_s": 2961032.0784594165,
+   "speedup_vs_python": 2111.4584560943886
+  },
+  {
+   "impl": "rust",
+   "threads": 1,
+   "config": "64 chains",
+   "steps_per_s": 20359000.0,
+   "x2": "        : 11.167067 +- 0.002134   exact 11.166667   dev +0.19 sigma",
+   "ESS_per_s": 649965.5207641621,
+   "speedup_vs_python": 463.47866508130176
+  },
+  {
+   "impl": "rust",
+   "threads": 2,
+   "config": "64 chains",
+   "steps_per_s": 39377000.0,
+   "x2": "        : 11.167067 +- 0.002134   exact 11.166667   dev +0.19 sigma",
+   "ESS_per_s": 1257119.3236961742,
+   "speedup_vs_python": 896.4290679751667
+  },
+  {
+   "impl": "rust",
+   "threads": 4,
+   "config": "64 chains",
+   "steps_per_s": 73029000.0,
+   "x2": "        : 11.167067 +- 0.002134   exact 11.166667   dev +0.19 sigma",
+   "ESS_per_s": 2331466.772232722,
+   "speedup_vs_python": 1662.526815276899
+  }
+ ],
+ "scaling": {
+  "cpp": [
+   [
+    1,
+    23254000.0
+   ],
+   [
+    2,
+    44483000.0
+   ],
+   [
+    4,
+    92749000.0
+   ]
+  ],
+  "rust": [
+   [
+    1,
+    20359000.0
+   ],
+   [
+    2,
+    39377000.0
+   ],
+   [
+    4,
+    73029000.0
+   ]
+  ]
+ }
+}
