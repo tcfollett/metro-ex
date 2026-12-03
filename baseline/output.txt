@@ -1,0 +1,4 @@
+batches                : 10
+<x^2> batch average    : 11.468402131313727
+batch error            : 0.10609959274755537
+time: 0.2 s
