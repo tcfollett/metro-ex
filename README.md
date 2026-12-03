@@ -90,8 +90,10 @@ _(filled in as experiments are completed; errors with ddof=1)_
 | 07 | dimension | d = 1…50; fixed \|a\| or a_i = 4; δ = 0.5, 0.5√(3/d), 1.25√(3/d); 128 × 2·10⁶ (C++); e.g. B, d=50, 1.25√(3/d) | 16.49936 ± 0.00059 | 16.5 | −1.08 | 0.38 | all 42 runs correct (χ²/ndf 1.26); δ ∝ 1/√d keeps acc constant and τ ∝ d; flip must negate all components with a_i ≠ 0 |
 | 08 | proposal shape | uniform vs Gaussian at matched acc 0.25…0.74, 512 × 10⁶ (C++); e.g. acc 0.25 Gaussian | 11.16727 ± 0.00038 | 11.16667 | +1.58 | 0.25 | shape barely matters (τ_g/τ_u = 1.03 ± 0.04); step size matters 4× more |
 | 09 | asymmetric p | a = (4,4,1) equal w, and a = (4,4,0) w = 0.8/0.2; 200 × 5·10⁴, δ = 0.5 | det: 11.26706 ± 0.00557 / MH: 11.50028 ± 0.00507 | 11.5 | −41.8 / +0.06 | 0.735 | deterministic flip biased (−42σ in x², or ⟨x₀⟩ = 0 instead of 2.4); MH-accepted flip fixes it |
-__TEN__| 11 | K peaks, centre jumps | K = 3, 4, 5 (unequal w), 200 × 5·10⁴, δ = 1.25; e.g. K4 | 8.83547 ± 0.00175 | 8.83333 | +1.22 | 0.41 | jump-to-another-centre (Metropolis-accepted) gets all occupancies right; plain RW stuck (99.5% in one peak), ±flip wrong |
+| 10 | separation, no flip | \|a\| = 0.5…√32, 64 × 10⁷ (C++), δ = 1.25; e.g. \|a\| = 4 | ⟨x²⟩ ok everywhere; frac(x₀>0) = 0.693 ± 0.037 at \|a\| = 4 | 0.5 | +5.2 (frac) | 0.41 | switch rate ∝ e^{−0.85\|a\|²}; random walk stops crossing at \|a\| ≈ 2.5–4.5 (budget-dependent); √32 needs ~10¹³ steps |
+| 11 | K peaks, centre jumps | K = 3, 4, 5 (unequal w), 200 × 5·10⁴, δ = 1.25; e.g. K4 | 8.83547 ± 0.00175 | 8.83333 | +1.22 | 0.41 | jump-to-another-centre (Metropolis-accepted) gets all occupancies right; plain RW stuck (99.5% in one peak), ±flip wrong |
 | 12 | iid reference | 10 × 1000 direct samples | 11.15977 ± 0.02253 | 11.16667 | −0.31 | — | iid error 0.027 vs MCMC 0.149 for the same budget: one MCMC step ≈ 1/30 sample (1/10 at optimal δ) |
+| 13 | parallel tempering | 10 temps 1…40, 64 ensembles × 3·10⁴; equal-cost comparison; e.g. K4 tetrahedron | 8.83187 ± 0.00315 | 8.83333 | −0.46 | 0.41 (T=1) | PT correct on all hard cases with no knowledge of the symmetry; symmetry moves / centre jumps 2–4× more precise at equal cost |
 
 ## Implementations and benchmarks
 
@@ -146,10 +148,10 @@ C++/Rust results don't depend on the number of threads (each chain has its own s
 | 05 | `python metro.py > output.txt` (C++) | 1.5 min |
 | 06 | `python metro.py > output.txt`; `python check_tau_x0.py > output_check_tau_x0.txt` | 40 s |
 | 07 | `python metro.py A > output_A.txt`; `python metro.py B > output_B.txt`; `python plot.py` (C++, restartable) | 7 min |
-| 08 | `python metro.py > output.txt` (C++) | 4 min |
-| 09 | `python metro.py > output.txt` | 1 min |
-| 10 | `python metro.py > output.txt` (C++) | see NOTES |
-| 11 | `python metro.py > output.txt` | see NOTES |
+| 08 | `python metro.py > output.txt` (C++) | 6.5 min |
+| 09 | `python metro.py > output.txt`; `python check_schedule.py > output_check_schedule.txt` | 3 min |
+| 10 | `python metro.py > output.txt` (C++) | 6 min |
+| 11 | `python metro.py > output.txt` | 1.5 min |
 | 12 | `python metro.py > output.txt` | 10 s |
-| 13 | `python metro.py > output.txt` | see NOTES |
+| 13 | `python metro.py > output.txt` | 3–5 min |
 | benchmarks | `python benchmarks/run_benchmarks.py --build [--max-threads 64]` (from the repo root) | 1.5 min |

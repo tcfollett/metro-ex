@@ -125,3 +125,16 @@ Chronological diary of everything tried, including failures and dead ends.
 
 - iid sampling: 11.15977 ± 0.02253 (−0.31σ) for 10 × 1000 samples, error ≈ 0.027 vs 0.149 for the MCMC baseline → 2τ = 30 (τ = 15.2).
 - Exact iid variance Var(|x|²/d) = 7.278 confirmed (true errors match the formula). K-peak references for exp 11/13.
+
+## 2026-12-03 — exp 10: separation without the flip (C++)
+
+- Rate of mode switches ∝ exp(−0.85|a|²) (δ = 1.25), exp(−0.94|a|²) (δ = 0.5); expected ≈ exp(−(|a|² − ln 2)).
+- The random walk stops crossing at |a| ≈ 2.5–2.9 for 10⁴ steps and ≈ 4.2–4.6 for 6.4·10⁸ steps; baseline |a|² = 32 would need 10¹³–10¹⁵ steps per crossing.
+- ⟨x²⟩ correct everywhere; the mode fraction is wrong by 5–24σ at |a| = 4 and fully stuck above 4.5.
+- Note: exp 12's files all went into the WIP checkpoint commit (its NOTES were already written then), so there's no separate exp 12 commit.
+
+## 2026-12-03 — exp 13: parallel tempering
+
+- First run crashed (`None` passed as kwargs) → fixed and rerun. Round-trip counter clarified (per walker).
+- PT (10 temps 1…40, ladder not tuned) correct on all 5 hard cases with no knowledge of the symmetry; swap acc 0.72–0.78.
+- At equal log p evaluations the flip / MH flip / centre jumps are 1.4–3.5× more precise on ⟨x²⟩ and 5–18× on ⟨x₀⟩.
