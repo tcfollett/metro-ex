@@ -11,3 +11,10 @@
   no flip        <x^2> = 11.17043 +- 0.00460 (  +0.82 sigma) | <x_0> = +3.9993 +- 0.0013 (+1246.02 s) | <x_2> = +0.0003 +- 0.0013 ( +0.23 s) | P(x0>0) = 1.0000 +- 0.0000 (   +inf s) | acc 0.735, flip acc 0.000 | 5s
   det            <x^2> = 11.16700 +- 0.00476 (  +0.07 sigma) | <x_0> = -0.0007 +- 0.0009 (-2813.94 s) | <x_2> = -0.0004 +- 0.0013 ( -0.33 s) | P(x0>0) = 0.4999 +- 0.0001 (-3098.37 s) | acc 0.736, flip acc 1.000 | 7s
   mh/accepted    <x^2> = 11.17801 +- 0.00517 (  +2.20 sigma) | <x_0> = +2.4009 +- 0.0030 (  +0.30 s) | <x_2> = +0.0008 +- 0.0013 ( +0.60 s) | P(x0>0) = 0.7998 +- 0.0004 (  -0.48 s) | acc 0.735, flip acc 0.400 | 7s
+  mh/steps       <x^2> = 11.16309 +- 0.00525 (  -0.68 sigma) | <x_0> = +2.3996 +- 0.0026 (  -0.16 s) | <x_2> = +0.0010 +- 0.0014 ( +0.71 s) | P(x0>0) = 0.8000 +- 0.0003 (  +0.04 s) | acc 0.735, flip acc 0.400 | 5s
+
+wall time 55 s
+/home/user/metro-ex/experiments/09_asymmetric-flip/metro.py:81: RuntimeWarning: divide by zero encountered in scalar divide
+  dpos = [(r["pos"] - r["pos_exact"]) / r["pos_err"] for r in rr]
+/home/user/metro-ex/experiments/09_asymmetric-flip/metro.py:81: RuntimeWarning: divide by zero encountered in scalar divide
+  dpos = [(r["pos"] - r["pos_exact"]) / r["pos_err"] for r in rr]

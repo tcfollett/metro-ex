@@ -99,3 +99,11 @@ Chronological diary of everything tried, including failures and dead ends.
 
 - Committed in-progress scripts for exp 08–13 (no results yet, except exp 12, which ran) and a not-yet-verified change to all three
   implementations: a hysteresis "mode switches" counter (x·a/|a|² crossing ∓1/2) needed for exp 10. Verified before use (see exp 10).
+
+## 2026-12-03 — exp 09: breaking the flip
+
+- a = (4,4,1): deterministic (x₀,x₁) flip gives `<x^2> = 11.267` vs 11.5 (**−42σ**); ⟨x₀⟩ and the mode fraction look perfect, and only x₂² shows the bias.
+  MH flip (acc 15%) is correct; the full inversion x → −x (an exact symmetry) is also correct, with acc 100%.
+- w = 0.8/0.2: deterministic flip forces 50/50 → ⟨x₀⟩ = 0 instead of 2.4 (−2800σ). MH flip: acc 0.40 (= 0.8·0.25 + 0.2), occupancy 0.800.
+- Open question tested: is the MH flip on the "every 10th accepted step" schedule exact? No bias at 10× statistics (P(x₀>0) ± 1e-4).
+  The step-count schedule is used/recommended anyway, since it's provably correct.
