@@ -53,7 +53,7 @@ for cname, (m, w, special) in cases.items():
                      f"per walker {r['round_trips'].mean() / len(TEMPS):.1f}")
             sw = r["switches"]
         else:
-            r = run(mix, NE, NPL, DELTA, seed=13, x0=m[0], burn=BPL, **kw)
+            r = run(mix, NE, NPL, DELTA, seed=13, x0=m[0], burn=BPL, **(kw or {}))
             sw = r["cross"]
             extra = ""
         qm, qe = mean_err(r["q"])

@@ -1,0 +1,30 @@
+PT temperatures: [1.0, 1.51, 2.27, 3.42, 5.15, 7.76, 11.7, 17.62, 26.55, 40.0]
+budget per sampler: 64 x 300000 = 1.92e+07 log p evaluations (+ burn-in)
+
+=== 2 peaks a=(4,4,0), equal: exact <x^2> = 11.16667, <x_0> = +0.0000, occupancy [0.5, 0.5]
+  plain Metropolis             <x^2> =  11.16754 +- 0.00200 (   +0.44 s) | <x_0> = +4.0002 +- 0.0006 (+7155.65 s) | occ chi2     5e+17/2 | mode switches/chain      0.0 | 20s
+  ±flip det (exact symmetry)   <x^2> =  11.16532 +- 0.00228 (   -0.59 s) | <x_0> = -0.0001 +- 0.0012 (   -0.05 s) | occ chi2      1.73/2 | mode switches/chain  12285.2 | 28s
+  parallel tempering           <x^2> =  11.17121 +- 0.00331 (   +1.37 s) | <x_0> = -0.0064 +- 0.0165 (   -0.39 s) | occ chi2     0.129/2 | mode switches/chain   5584.4 | 9s | swap acc [0.74, 0.74, 0.74, 0.74, 0.75, 0.75, 0.75, 0.76, 0.76] | round trips T_min->T_max->T_min per walker 237.7
+
+=== 2 peaks a=(6,6,0), equal: exact <x^2> = 24.50000, <x_0> = +0.0000, occupancy [0.5, 0.5]
+  plain Metropolis             <x^2> =  24.50156 +- 0.00296 (   +0.53 s) | <x_0> = +6.0002 +- 0.0006 (+10733.27 s) | occ chi2     5e+17/2 | mode switches/chain      0.0 | 20s
+  ±flip det (exact symmetry)   <x^2> =  24.49829 +- 0.00342 (   -0.50 s) | <x_0> = -0.0004 +- 0.0018 (   -0.22 s) | occ chi2      1.73/2 | mode switches/chain  12285.2 | 28s
+  parallel tempering           <x^2> =  24.48982 +- 0.00448 (   -2.27 s) | <x_0> = +0.0087 +- 0.0320 (   +0.27 s) | occ chi2     0.287/2 | mode switches/chain   5587.8 | 9s | swap acc [0.74, 0.75, 0.74, 0.74, 0.74, 0.74, 0.75, 0.75, 0.75] | round trips T_min->T_max->T_min per walker 232.0
+
+=== 2 peaks a=(4,4,0), w=0.8/0.2: exact <x^2> = 11.16667, <x_0> = +2.4000, occupancy [0.8, 0.2]
+  plain Metropolis             <x^2> =  11.16754 +- 0.00200 (   +0.44 s) | <x_0> = +4.0002 +- 0.0006 (+2862.52 s) | occ chi2  7.99e+16/2 | mode switches/chain      0.0 | 19s
+  ±flip det (wrong)            <x^2> =  11.16532 +- 0.00228 (   -0.59 s) | <x_0> = -0.0001 +- 0.0012 (-1980.75 s) | occ chi2  8.64e+06/2 | mode switches/chain  12285.2 | 29s
+  ±flip MH                     <x^2> =  11.16508 +- 0.00212 (   -0.75 s) | <x_0> = +2.4007 +- 0.0021 (   +0.32 s) | occ chi2     0.355/2 | mode switches/chain  11988.3 | 23s
+  parallel tempering           <x^2> =  11.16399 +- 0.00338 (   -0.79 s) | <x_0> = +2.3965 +- 0.0115 (   -0.31 s) | occ chi2     0.255/2 | mode switches/chain   3761.8 | 8s | swap acc [0.72, 0.73, 0.74, 0.74, 0.74, 0.75, 0.75, 0.76, 0.76] | round trips T_min->T_max->T_min per walker 222.8
+
+=== K4 tetrahedron r=5, w=.4/.3/.2/.1: exact <x^2> = 8.83333, <x_0> = +1.1547, occupancy [0.4, 0.3, 0.2, 0.1]
+  plain Metropolis             <x^2> =   8.83421 +- 0.00180 (   +0.48 s) | <x_0> = +2.8870 +- 0.0006 (+3101.25 s) | occ chi2     5e+16/4 | mode switches/chain      4.6 | 22s
+  centre jumps                 <x^2> =   8.83249 +- 0.00148 (   -0.57 s) | <x_0> = +1.1542 +- 0.0020 (   -0.27 s) | occ chi2       4.5/4 | mode switches/chain  12001.7 | 26s
+  parallel tempering           <x^2> =   8.83187 +- 0.00315 (   -0.46 s) | <x_0> = +1.1597 +- 0.0065 (   +0.77 s) | occ chi2      2.52/4 | mode switches/chain   7755.0 | 11s | swap acc [0.73, 0.74, 0.74, 0.75, 0.76, 0.78, 0.78, 0.78, 0.78] | round trips T_min->T_max->T_min per walker 256.9
+
+=== K5 random, random w: exact <x^2> = 13.70846, <x_0> = -2.0096, occupancy [0.143, 0.177, 0.221, 0.288, 0.17]
+  plain Metropolis             <x^2> =  14.83841 +- 0.59122 (   +1.91 s) | <x_0> = -2.4489 +- 0.2305 (   -1.91 s) | occ chi2      15.2/5 | mode switches/chain   1025.1 | 28s
+  centre jumps                 <x^2> =  13.70166 +- 0.00960 (   -0.71 s) | <x_0> = -2.0108 +- 0.0029 (   -0.42 s) | occ chi2      7.45/5 | mode switches/chain  14119.0 | 30s
+  parallel tempering           <x^2> =  13.66180 +- 0.03393 (   -1.38 s) | <x_0> = -1.9986 +- 0.0098 (   +1.12 s) | occ chi2      5.97/5 | mode switches/chain   9698.6 | 14s | swap acc [0.73, 0.74, 0.75, 0.76, 0.77, 0.77, 0.78, 0.78, 0.77] | round trips T_min->T_max->T_min per walker 267.6
+
+wall time 329 s
